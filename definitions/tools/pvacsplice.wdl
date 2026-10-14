@@ -200,7 +200,7 @@ task pvacsplice {
     memory: "32GB"
     cpu: n_threads
     docker: "griffithlab/pvactools:7.1.6"
-    disks: "local-disk ~{space_needed_gb} HDD"
+    disks: "local-disk ~{space_needed_gb} SSD"
   }
 
   # explicit typing required, don't inline

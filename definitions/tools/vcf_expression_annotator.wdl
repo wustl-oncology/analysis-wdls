@@ -15,7 +15,7 @@ task vcfExpressionAnnotator {
     maxRetries: 2
     docker: "griffithlab/vatools:6.0.1"
     memory: "4GB"
-    disks: "local-disk ~{space_needed_gb} HDD"
+    disks: "local-disk ~{space_needed_gb} SSD"
   }
 
   String outfile = "annotated.expression.vcf.gz"
