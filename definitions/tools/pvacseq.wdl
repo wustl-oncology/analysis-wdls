@@ -70,7 +70,7 @@ task pvacseq {
   Int space_needed_gb = 10 + round(input_size + phased_variants_size + reference_scores_size)
 
   runtime {
-    preemptible: 1
+    preemptible: 0
     maxRetries: 2
     memory: "32GB"
     cpu: n_threads
