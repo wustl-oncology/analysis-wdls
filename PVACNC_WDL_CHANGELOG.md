@@ -5,6 +5,7 @@ changes are tracked in the preparation-image `CHANGELOG.md`.
 
 | Version | WDL changes |
 |---|---|
+| `0.3.6` | Both callers prepare predicted-ORF-specific proximal VCFs when a phased VCF is supplied. Corrected main VCFs/mappings feed prediction, viewer, Ribo matching and publication; parent provenance and source genotype/phase tags are retained. Adds effective candidate counts, independent zero-candidate guards, explicit report outputs and full viewer archives. Requires image command `pvacnc-prepare-proximal`; no upstream SR, canonical prediction, filtering, biotype or memory-default changes. Source/archive/type checks passed; fresh SR runtime validation remains pending. |
 | `0.3.5` | All pVACnc preparation, annotation and Ribo image defaults use `latest`. Both callers retain distinct no-e protein events. Ribo support uses the variant-containing noncanonical block and reference CDS/stop-codon masking. No new top-level inputs; pVACtools image unchanged. Build and runtime validation pending. |
 | `0.3.4` | Separate Ribo image inputs (`riboseq_docker`, `pvacnc_riboseq_docker`), defaulting to 0.3.2. Region support requires matching BAM/ORF strand. Preparation and coordinate/ALT checks unchanged. Runtime validation pending. |
 | `0.3.3` | Caller-prefixed preparation files and annotation logs; separate prediction-log arrays. Standard report names retained within caller directories. Preparation image remains 0.3.1; biological settings unchanged. |

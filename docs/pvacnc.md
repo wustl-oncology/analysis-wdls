@@ -7,7 +7,9 @@ with `enable_pvacnc: true`.
 
 Required upstream inputs are the tumor RNA BAM, StringTie `-e` GTF,
 expression-annotated VEP VCF, MHC alleles and matched genome, annotation and
-peptide references. A phased VCF is optional.
+peptide references. A phased VCF and its index are optional. A supplied phased
+VCF must contain only the selected tumor sample; the integrated phasing
+subworkflow already produces this format.
 
 Both callers:
 
@@ -16,7 +18,9 @@ Both callers:
 3. Project variants into predicted ORFs from both transcript branches.
 4. Retain distinct no-`-e` protein-changing events; prefer successful `-e`
    events for identical WT/MT protein sequences of the same allele and strand.
-5. Generate a derived VCF and run pVACseq and pVACview annotation.
+5. Generate a derived main VCF and, when a phased VCF is supplied, an
+   ORF-specific proximal VCF.
+6. Run pVACseq with the matching VCF pair, then pVACview annotation.
 
 Routing is independent between callers. An ORFanage hit does not suppress
 a TransDecoder result.
@@ -25,6 +29,26 @@ Canonical pVACseq prediction reports are not required. The integrated human
 workflow still obtains the expression-annotated VCF from the canonical
 pVACseq subworkflow. Moving that annotation upstream is needed for independent
 scheduling.
+
+## ORF-specific proximal variants
+
+Reference transcript IDs do not establish a shared protein coordinate system
+with predicted ORFs. Each caller runs `pvacnc-prepare-proximal` on its main
+VCF, mapping, predicted CDS models and the original phased VCF. TransDecoder
+also supplies its matching CDS and peptide FASTAs.
+
+Nearby substitutions are reannotated on the actual spliced CDS and strand.
+Only supported proximal missense effects are emitted; synonymous, stop-changing,
+indel, outside-CDS and invalid-model cases are audited. Original allele,
+FILTER, genotype and phase information is preserved; no phase is inferred.
+Main WT/MT protein annotations, biotypes, quality fields and expression values
+are unchanged apart from explicit ORF Feature/HGVS prefixes and identical-valued
+TX aliases when present. Parent transcript provenance stays in the mapping.
+
+pVACseq receives each caller's corrected main/proximal VCFs. Viewer annotation,
+Ribo matching and published mappings use that same caller's corrected mapping.
+Without a phased VCF, the original prepared main VCF/mapping is used and no
+proximal VCF is passed. Canonical pVACseq and upstream SR processing are unchanged.
 
 ## Containers
 
@@ -39,13 +63,18 @@ Images can be overridden through workflow inputs. Publish `latest` alongside
 each versioned image and record the resolved digest for reproducibility.
 
 The preparation image is maintained outside this repository. It includes
-Python, `bgzip`, `tabix` and three entry points:
+Python, `bgzip`, `tabix` and the entry points:
 
 - `pvacnc-prepare`
 - `pvacnc-transdecoder-prepare`
+- `pvacnc-prepare-proximal` (image `0.3.6`)
 - `pvacnc-annotate-pvacview`
 
 The wrappers use image-local executables rather than a host Conda environment.
+Inputs pinned to an older preparation image must be updated to `0.3.6` or a
+compatible `latest` build. Use `pvacnc.preparation_docker` for standalone runs
+or `immuno.pvacnc_preparation_docker` in the human workflow. Existing sample
+input files are not rewritten by this source update.
 
 ## ORF prediction and translation
 
@@ -59,14 +88,17 @@ transcript to the first new stop codon or transcript end. ORFanage checks
 that reconstructed wild-type translation agrees with its CDS translation.
 
 Candidate-specific model, projection and VCF-construction failures are
-recorded in caller-specific skip tables. Conditional skipping of downstream
-prediction for zero candidates remains unimplemented.
+recorded in caller-specific skip tables. A lane with zero candidates skips
+prediction and viewer annotation independently, while retaining preparation
+and audit outputs.
 
 ## Annotation and expression
 
 With-`-e` ORFs matched to a source VEP transcript retain its reference
-transcript and gene metadata, including MANE Select, Canonical and TSL.
+transcript context and gene metadata, including MANE Select, Canonical and TSL.
 They retain the source WDL/Kallisto `TX` and `GX` values.
+With proximal annotation enabled, the Feature identifies the predicted ORF;
+the original reference Feature is retained separately in the mapping.
 
 No-`-e` rescue ORFs retain sample-specific identifiers and StringTie expression.
 Unique coordinate-level VEP gene symbols are joined with `/`. Reference
@@ -104,6 +136,18 @@ Prediction reports are in caller-specific MHC-I, MHC-II and combined
 directories. Standard pVACseq/pVACview filenames are retained within those
 directories. Prediction logs use `orfanage_prediction_logs/` and
 `transdecoder_prediction_logs/`.
+
+Each caller also publishes its effective candidate count. With proximal
+annotation enabled, preparation outputs include corrected indexed VCFs,
+the corrected mapping, per-allele/ORF comparison audit, skipped annotations
+and summary. Report arrays contain explicit TSV, JSON and R files; the
+complete `pvacseq_predictions/` tree, including `www/` and logs, is in
+`<sample>.<caller>.pvacview_bundle.tar.gz`. Extract it before opening the viewer.
+
+This update does not change SR runtime memory defaults. The WDL graphs and
+archive are checked locally; a fresh SR runtime with the new image remains
+to be validated. The shared helper was regression-tested for both callers,
+origins and strands on saved EO771 inputs.
 
 ## Optional Ribo-seq support
 

@@ -6,6 +6,7 @@ task pvacncAnnotatePvacview {
     Array[File] source_mhc_i
     Array[File] source_mhc_ii
     Array[File] source_combined
+    File? source_bundle
     String output_prefix = "pvacnc"
     String docker_image = "jinglunli/pvacnc:latest"
   }
@@ -22,6 +23,7 @@ task pvacncAnnotatePvacview {
   command <<<
     set -e
     mkdir -p pvacseq_predictions/MHC_Class_I pvacseq_predictions/MHC_Class_II pvacseq_predictions/combined
+    ~{if defined(source_bundle) then "tar -xzf " + select_first([source_bundle]) else ""}
 
     for input in ~{sep=' ' source_mhc_i}; do
       cp -L "$input" "pvacseq_predictions/MHC_Class_I/$(basename "$input")"
@@ -39,12 +41,14 @@ task pvacncAnnotatePvacview {
       --directory pvacseq_predictions/MHC_Class_II \
       --directory pvacseq_predictions/combined \
       > ~{output_prefix}.pvacview_annotation.log
+    tar -czf ~{output_prefix}.pvacview_bundle.tar.gz pvacseq_predictions
   >>>
 
   output {
-    Array[File] mhc_i = glob("pvacseq_predictions/MHC_Class_I/*")
-    Array[File] mhc_ii = glob("pvacseq_predictions/MHC_Class_II/*")
-    Array[File] combined = glob("pvacseq_predictions/combined/*")
+    File viewer_bundle = "~{output_prefix}.pvacview_bundle.tar.gz"
+    Array[File] mhc_i = flatten([glob("pvacseq_predictions/MHC_Class_I/*.tsv"), glob("pvacseq_predictions/MHC_Class_I/*.json"), glob("pvacseq_predictions/MHC_Class_I/*.R")])
+    Array[File] mhc_ii = flatten([glob("pvacseq_predictions/MHC_Class_II/*.tsv"), glob("pvacseq_predictions/MHC_Class_II/*.json"), glob("pvacseq_predictions/MHC_Class_II/*.R")])
+    Array[File] combined = flatten([glob("pvacseq_predictions/combined/*.tsv"), glob("pvacseq_predictions/combined/*.json"), glob("pvacseq_predictions/combined/*.R"), [viewer_bundle]])
     File annotation_log = "~{output_prefix}.pvacview_annotation.log"
   }
 }

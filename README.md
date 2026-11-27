@@ -7,7 +7,7 @@ A collection of WDL workflows for analysis of genomic sequencing data. These ena
 Optional noncanonical variant-peptide analysis in `definitions/immuno.wdl`.
 Enable with `enable_pvacnc: true`, or run `definitions/pvacnc.wdl` standalone.
 
-- WDL interface: `0.3.5`.
+- WDL interface: `0.3.6` (requires `pvacnc-prepare-proximal` in the image).
 - pVACnc image: `jinglunli/pvacnc:latest` for preparation, annotation and Ribo-seq.
 - ORF callers: ORFanage 1.2.0 (`BEST`) and TransDecoder 6.0.0
   (30-aa minimum by default).
@@ -21,6 +21,14 @@ Inputs include the tumor RNA BAM, StringTie `-e` GTF, expression-annotated
 VEP VCF, MHC alleles and matched references; phased VCF is optional.
 Preparation retains `FILTER=PASS` alleles outside all annotated reference
 CDSs. Canonical pVACseq prediction reports are not required.
+
+With a phased VCF, both callers reannotate nearby variants on their predicted
+ORFs and use matching ORF IDs in the main/proximal VCFs. Parent transcript
+provenance and genotype/phase data are retained. Runs without a phased VCF
+keep the no-proximal path; canonical pVACseq is unchanged.
+
+Valid zero-candidate lanes skip prediction and pVACview. Complete viewer assets
+are packaged in caller-specific `*.pvacview_bundle.tar.gz` archives.
 
 Optional Ribo-seq support produces caller-specific evidence tables without
 changing candidate filtering or pVACview tiers.

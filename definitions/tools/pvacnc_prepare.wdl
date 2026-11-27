@@ -42,6 +42,8 @@ task pvacncPrepare {
   >>>
 
   output {
+    File candidate_count_file = "pvacseq_input/~{sample_name}.orfanage.pvacnc_candidate_count.txt"
+    Int candidate_count = read_int(candidate_count_file)
     File noncanonical_orf_blocks = "results/~{sample_name}.orfanage.noncanonical_orf_blocks.tsv"
     File pvacnc_input_vcf_gz = "pvacseq_input/~{sample_name}.orfanage.pvacnc_input.vcf.gz"
     File pvacnc_input_vcf_tbi = "pvacseq_input/~{sample_name}.orfanage.pvacnc_input.vcf.gz.tbi"

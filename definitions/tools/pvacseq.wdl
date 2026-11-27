@@ -51,6 +51,7 @@ task pvacseq {
 
     Boolean allele_specific_binding_thresholds = false
     Boolean keep_tmp_files = false
+    Boolean pvacnc_bundle = false
     Boolean netmhc_stab = false
     Boolean run_reference_proteome_similarity = false
     Boolean allele_specific_anchors = false
@@ -153,6 +154,7 @@ task pvacseq {
 
     if [[ -e pvacseq_predictions/MHC_Class_I/log/inputs.yml ]]; then cp pvacseq_predictions/MHC_Class_I/log/inputs.yml inputs_class_I.yml; fi
     if [[ -e pvacseq_predictions/MHC_Class_II/log/inputs.yml ]]; then cp pvacseq_predictions/MHC_Class_II/log/inputs.yml inputs_class_II.yml; fi
+    if ~{pvacnc_bundle}; then tar -czf pvacnc_predictions.tar.gz pvacseq_predictions; fi
   >>>
 
   output {
@@ -173,9 +175,10 @@ task pvacseq {
     
     # glob documentations
     # https://github.com/openwdl/wdl/blob/main/versions/1.0/SPEC.md#globs
-    Array[File] mhc_i = glob("pvacseq_predictions/MHC_Class_I/*")
-    Array[File] mhc_ii = glob("pvacseq_predictions/MHC_Class_II/*")
-    Array[File] combined = glob("pvacseq_predictions/combined/*")
+    Array[File] mhc_i = glob("pvacseq_predictions/MHC_Class_I/" + (if pvacnc_bundle then "*.tsv" else "*"))
+    Array[File] mhc_ii = glob("pvacseq_predictions/MHC_Class_II/" + (if pvacnc_bundle then "*.tsv" else "*"))
+    Array[File] combined = glob("pvacseq_predictions/combined/" + (if pvacnc_bundle then "*.tsv" else "*"))
+    File? prediction_bundle = "pvacnc_predictions.tar.gz"
 
   }
 }
