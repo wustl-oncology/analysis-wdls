@@ -5,6 +5,7 @@ import "./tools/left_align_indels.wdl" as lai
 import "./subworkflows/bam_readcount.wdl" as br
 import "./subworkflows/vcf_readcount_annotator.wdl" as vra
 import "./tools/vcf_expression_annotator.wdl" as vea
+import "./tools/vcf_facets_maf_annotator.wdl" as vfma
 import "./tools/index_vcf.wdl" as iv
 import "./tools/pvacseq.wdl" as p
 import "./tools/pvacseq_aggregated_report_to_preferred_transcripts_list.wdl" as ptl
@@ -81,6 +82,11 @@ workflow pvacseq {
     Boolean? run_ml_predictions
     Float? ml_threshold_accept
     Float? ml_threshold_reject
+    # FACETS CCF MAF (facetsSuite.facets_ccf_maf) made from detect_variants_vcf. Its CCF
+    # columns are added as VCF INFO fields only when a VAtools image providing
+    # vcf-facets-maf-annotator is also given; otherwise the VCF is unchanged.
+    File? facets_ccf_maf
+    String? vatools_facets_docker
   }
 
   call sncr.splitNCigarReads as tumorRnaSplitNCigarReads{
@@ -148,8 +154,22 @@ workflow pvacseq {
     sample_name=sample_name
   }
 
+  # Readcount normalization/decomposition keeps POS/REF/ALT of the already-normalized
+  # detect_variants_vcf, so the MAF still matches every allele here.
+  if (defined(facets_ccf_maf) && defined(vatools_facets_docker)) {
+    call vfma.vcfFacetsMafAnnotator as addFacetsDataToVcf {
+      input:
+      vcf=addTranscriptExpressionDataToVcf.annotated_expression_vcf,
+      facets_ccf_maf=select_first([facets_ccf_maf]),
+      tumor_sample_name=sample_name,
+      docker=select_first([vatools_facets_docker]),
+      # Keep the established deliverable name (annotated.expression.vcf.gz).
+      output_name=basename(addTranscriptExpressionDataToVcf.annotated_expression_vcf)
+    }
+  }
+
   call iv.indexVcf as index {
-    input: vcf=addTranscriptExpressionDataToVcf.annotated_expression_vcf
+    input: vcf=select_first([addFacetsDataToVcf.annotated_facets_vcf, addTranscriptExpressionDataToVcf.annotated_expression_vcf])
   }
 
   call p.pvacseq as ps {

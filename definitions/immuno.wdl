@@ -155,6 +155,9 @@ workflow immuno {
     # Optional FACETS analysis (hg38): omit both to disable; supply both to enable.
     File? facets_snps_vcf
     File? facets_snps_vcf_tbi
+    # Optional: a VAtools image providing vcf-facets-maf-annotator. With FACETS enabled,
+    # its CCF columns are added as INFO fields to the VCF that feeds pVACseq.
+    String? vatools_facets_docker
 
     File bait_intervals
     File target_intervals
@@ -611,7 +614,9 @@ workflow immuno {
     reference_scores_zip=reference_scores_zip,
     run_ml_predictions=run_ml_predictions,
     ml_threshold_accept=ml_threshold_accept,
-    ml_threshold_reject=ml_threshold_reject
+    ml_threshold_reject=ml_threshold_reject,
+    facets_ccf_maf=somaticExome.facets_ccf_maf,
+    vatools_facets_docker=vatools_facets_docker
   }
 
   call pspl.pvacsplice {
