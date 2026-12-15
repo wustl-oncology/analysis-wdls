@@ -59,6 +59,7 @@ workflow pvacncResume {
     Float? ml_threshold_reject
     File reference
     File reference_fai
+    File source_annotated_vcf
     File source_phased_vcf
     File source_phased_vcf_tbi
     File orfanage_input_vcf
@@ -160,6 +161,7 @@ workflow pvacncResume {
         source_mhc_ii = orfanagePredict.mhc_ii,
         source_combined = orfanagePredict.combined,
         mapping_tsv = orfanageProximal.mapping_tsv,
+        source_vcf = source_annotated_vcf,
         output_prefix = sample_name + ".orfanage",
         docker_image = preparation_docker
     }
@@ -253,11 +255,14 @@ workflow pvacncResume {
         source_mhc_ii = transdecoderPredict.mhc_ii,
         source_combined = transdecoderPredict.combined,
         mapping_tsv = transdecoderProximal.mapping_tsv,
+        source_vcf = source_annotated_vcf,
         output_prefix = sample_name + ".transdecoder",
         docker_image = preparation_docker
     }
   }
   output {
+    Array[File] orfanage_vep_annotations = flatten(select_all([orfanageView.vep_annotations]))
+    Array[File] transdecoder_vep_annotations = flatten(select_all([transdecoderView.vep_annotations]))
     Array[File] orfanage = flatten([
       orfanageProximal.outputs,
       flatten(select_all([orfanageView.mhc_i])),

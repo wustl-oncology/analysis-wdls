@@ -351,6 +351,7 @@ workflow pvacnc {
         output_prefix = sample_name + ".orfanage",
         mapping_tsv = orfanage_active_mapping,
         source_mhc_i = select_first([orfanagePredict.mhc_i]),
+        source_vcf = source_vcf,
         source_mhc_ii = select_first([orfanagePredict.mhc_ii]),
         source_combined = select_first([orfanagePredict.combined]),
         docker_image = preparation_docker
@@ -364,6 +365,7 @@ workflow pvacnc {
         output_prefix = sample_name + ".transdecoder",
         mapping_tsv = transdecoder_active_mapping,
         source_mhc_i = select_first([transdecoderPredict.mhc_i]),
+        source_vcf = source_vcf,
         source_mhc_ii = select_first([transdecoderPredict.mhc_ii]),
         source_combined = select_first([transdecoderPredict.combined]),
         docker_image = preparation_docker
@@ -439,6 +441,7 @@ workflow pvacnc {
       orfanagePredict.mhc_ii_log
     ])
     Array[File] orfanage_combined = flatten(select_all([orfanageAnnotatePvacview.combined]))
+    Array[File] orfanage_vep_annotations = flatten(select_all([orfanageAnnotatePvacview.vep_annotations]))
     File? orfanage_pvacview_annotation_log = orfanageAnnotatePvacview.annotation_log
     Array[File] orfanage_riboseq_support = select_all([
       orfanageRiboseqSupport.support_by_bam,
@@ -481,6 +484,7 @@ workflow pvacnc {
       transdecoderPredict.mhc_ii_log
     ])
     Array[File] transdecoder_combined = flatten(select_all([transdecoderAnnotatePvacview.combined]))
+    Array[File] transdecoder_vep_annotations = flatten(select_all([transdecoderAnnotatePvacview.vep_annotations]))
     File? transdecoder_pvacview_annotation_log = transdecoderAnnotatePvacview.annotation_log
     Array[File] transdecoder_riboseq_support = select_all([
       transdecoderRiboseqSupport.support_by_bam,

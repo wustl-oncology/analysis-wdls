@@ -69,9 +69,10 @@ Python, `bgzip`, `tabix` and the entry points:
 - `pvacnc-transdecoder-prepare`
 - `pvacnc-prepare-proximal` (image `0.3.6`)
 - `pvacnc-annotate-pvacview`
+- `pvacnc-annotate-vep` (image `0.3.7`)
 
 The wrappers use image-local executables rather than a host Conda environment.
-Inputs pinned to an older preparation image must be updated to `0.3.6` or a
+Inputs pinned to an older preparation image must be updated to `0.3.7` or a
 compatible `latest` build. Use `pvacnc.preparation_docker` for standalone runs
 or `immuno.pvacnc_preparation_docker` in the human workflow. Existing sample
 input files are not rewritten by this source update.
@@ -112,6 +113,32 @@ ordinary reference-CDS VEP annotations.
 In pVACview, no-`-e` MANE Select, Canonical and TSL fields remain empty.
 `Transcript Pass` displays `de novo` and is exempt only from the
 reference-transcript-quality tier check. Other tier criteria are unchanged.
+
+### Original VEP annotation table
+
+Both callers write `<sample>.Combined.all_epitopes.aggregated.vep_annotations.tsv`
+beside the combined aggregated report. Columns are `Candidate ID`, `DNA variant`,
+`StringTie mode`, `VEP gene`, `VEP transcript/feature`, `VEP biotype`,
+`VEP consequence` and `Context relationship`. Each original VEP context gets
+its own row; candidate counts must therefore use unique Candidate IDs, not rows.
+
+The join uses the exact DNA allele and aggregated `Best Transcript` to select
+its mapping. Contexts come from the original expression-annotated VEP VCF,
+not the synthetic pVACnc CSQ. `StringTie mode` is `reference` or `de novo`.
+Reference-mode parent-transcript matches are placed first and labeled
+`Parent transcript match`; other annotations remain `Other reference context`.
+Transcript version suffixes are ignored only for parent-ID comparison.
+De novo candidates retain all contexts as `Reference context; no parent assignment`.
+Missing gene values stay empty; a record without CSQ gets `No VEP context`.
+Multi-ALT contexts are assigned to their ALT allele, not pooled across alleles.
+
+This is a separate TSV, not a pVACview tier, filtering step, VEP rerun or new
+viewer tab. Existing reports and reference/protein annotations are not replaced.
+The integrated task already receives the original VCF; standalone viewer and
+`pvacncResume` calls must supply `source_vcf` and `source_annotated_vcf`, respectively.
+The task requires image `0.3.7` or later and includes the table in combined
+outputs and the viewer archive. Standalone module outputs also expose
+`orfanage_vep_annotations` and `transdecoder_vep_annotations` arrays.
 
 ## Outputs
 

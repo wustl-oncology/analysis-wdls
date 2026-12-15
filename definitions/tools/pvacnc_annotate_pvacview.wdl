@@ -3,6 +3,7 @@ version 1.0
 task pvacncAnnotatePvacview {
   input {
     File mapping_tsv
+    File source_vcf
     Array[File] source_mhc_i
     Array[File] source_mhc_ii
     Array[File] source_combined
@@ -41,11 +42,17 @@ task pvacncAnnotatePvacview {
       --directory pvacseq_predictions/MHC_Class_II \
       --directory pvacseq_predictions/combined \
       > ~{output_prefix}.pvacview_annotation.log
+    pvacnc-annotate-vep \
+      --mapping ~{mapping_tsv} \
+      --source-vcf ~{source_vcf} \
+      --directory pvacseq_predictions/combined \
+      >> ~{output_prefix}.pvacview_annotation.log
     tar -czf ~{output_prefix}.pvacview_bundle.tar.gz pvacseq_predictions
   >>>
 
   output {
     File viewer_bundle = "~{output_prefix}.pvacview_bundle.tar.gz"
+    Array[File] vep_annotations = glob("pvacseq_predictions/combined/*.all_epitopes.aggregated.vep_annotations.tsv")
     Array[File] mhc_i = flatten([glob("pvacseq_predictions/MHC_Class_I/*.tsv"), glob("pvacseq_predictions/MHC_Class_I/*.json"), glob("pvacseq_predictions/MHC_Class_I/*.R")])
     Array[File] mhc_ii = flatten([glob("pvacseq_predictions/MHC_Class_II/*.tsv"), glob("pvacseq_predictions/MHC_Class_II/*.json"), glob("pvacseq_predictions/MHC_Class_II/*.R")])
     Array[File] combined = flatten([glob("pvacseq_predictions/combined/*.tsv"), glob("pvacseq_predictions/combined/*.json"), glob("pvacseq_predictions/combined/*.R"), [viewer_bundle]])
