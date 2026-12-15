@@ -59,6 +59,9 @@ Terra hosts an excellent guide to [getting started with WDL](https://support.ter
 ### Workflow Execution
 These are primarily designed to be run with the cromwell workflow system, either on a self-hosted server through the Google Cloud Platform ([details here](https://github.com/wustl-oncology/cloud-workflows)), through [Terra](https://terra.bio/)), or on local compute clusters. They have been extensively used in these contexts, though the portability of WDL means that running on other platforms should be straightforward as well.
 
+For Cromwell final export, set `use_relative_output_paths: false` to keep task
+directories and prevent filename collisions. See [output export and recovery](docs/output_export.md).
+
 ### Docker
 In order to provide a portable environment, each tool in our workflow has a designated Docker container. [Download Docker here](https://www.docker.com/products/docker-desktop).
 

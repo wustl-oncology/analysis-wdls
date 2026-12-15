@@ -115,6 +115,9 @@ reference-transcript-quality tier check. Other tier criteria are unchanged.
 
 ## Outputs
 
+Cromwell final copying must retain task paths: set `use_relative_output_paths`
+to `false`. See [collision-safe export and copy-only recovery](output_export.md).
+
 Integrated outputs are separated into `pvacnc/orfanage/` and
 `pvacnc/transdecoder/`.
 

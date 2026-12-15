@@ -16,5 +16,10 @@ changes are tracked in the preparation-image `CHANGELOG.md`.
 
 ## Versioning rule
 
+2026-12-14: Added collision-safe Cromwell export options and a copy-only recovery
+script. Preserve task paths (`use_relative_output_paths: false`); no WDL task,
+prediction, candidate, Docker or biological-setting changes.
+Ten tests passed; EO771 SR/LR copy-only recovery verified 395/433 files by SHA-256.
+
 Record interface, image-default, output-contract and runtime changes here
 with the implementation. Record image-internal changes in the image changelog.
