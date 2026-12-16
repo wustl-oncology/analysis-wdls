@@ -67,7 +67,7 @@ task sequenceAlignAndTag {
                 | /usr/local/bin/samblaster -a --addMateTags \
                 | /opt/samtools/bin/samtools view -@ 2 -b -S /dev/stdin > "~{outname}"
         else
-            /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads $FASTQ2 --reads2 $FASTQ2 --adapter-trim-end LTAIL --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
+            /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads $FASTQ1 --reads2 $FASTQ2 --adapter-trim-end RIGHT --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
                 | bwa_blast_view > "~{outname}"
         fi
     fi
@@ -77,7 +77,7 @@ task sequenceAlignAndTag {
                 | bwa_blast_view > "~{outname}"
         else
             /usr/bin/java -Xmx~{jvm_memory_gb}g -jar /opt/picard/picard.jar SamToFastq I=$BAM INTERLEAVE=true INCLUDE_NON_PF_READS=true FASTQ=/dev/stdout \
-                | /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads - --interleaved --adapter-trim-end LTAIL --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
+                | /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads - --interleaved --adapter-trim-end RIGHT --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
                 | bwa_blast_view > "~{outname}"
         fi
     fi
