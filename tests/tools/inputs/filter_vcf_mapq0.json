@@ -1,0 +1,7 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/mutect_full.vcf.gz",
+  "tumor_bam": "${TEST_INPUTS}/bam/tumor.bam",
+  "tumor_bam_bai": "${TEST_INPUTS}/bam/tumor.bam.bai",
+  "sample_name": "H_NJ-HCC1395-HCC1395",
+  "threshold": 0.15
+}

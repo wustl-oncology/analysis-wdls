@@ -1,0 +1,8 @@
+{
+  "files": [
+    "${TEST_INPUTS}/bam/tumor_small.bam"
+  ],
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_index": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "output_name": "aligned_stats.txt"
+}

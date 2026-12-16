@@ -1,0 +1,5 @@
+{
+  "input_vcf": "${TEST_INPUTS}/sv/smoove_like.vcf.gz",
+  "blocklist_bedpe": "${TEST_INPUTS}/sv/blocklist.bedpe",
+  "output_vcf_basename": "bcftools-sv-merged"
+}

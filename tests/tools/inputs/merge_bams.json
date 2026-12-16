@@ -1,0 +1,7 @@
+{
+  "bams": [
+    "${TEST_INPUTS}/bam/tumor_small.bam",
+    "${TEST_INPUTS}/bam/normal.bam"
+  ],
+  "name": "merged"
+}

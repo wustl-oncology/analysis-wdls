@@ -1,0 +1,6 @@
+{
+  "docm_raw_variants": "${FIXTURES}/docm_raw_variants.vcf",
+  "filter_docm_variants": true,
+  "normal_bam": "${TEST_INPUTS}/bam/normal.bam",
+  "tumor_bam": "${TEST_INPUTS}/bam/tumor.bam"
+}

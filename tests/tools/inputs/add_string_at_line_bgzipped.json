@@ -1,0 +1,5 @@
+{
+  "input_file": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+  "line_number": 2,
+  "some_text": "##disclaimer=test"
+}

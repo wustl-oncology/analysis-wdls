@@ -1,0 +1,320 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=PASS,Description="All filters passed">
+##GATKCommandLine.LeftAlignAndTrimVariants=<ID=LeftAlignAndTrimVariants,Version=3.6-0-g89b7209,Date="Fri Sep 03 21:51:19 UTC 2021",Epoch=1630705879190,CommandLineOptions="analysis_type=LeftAlignAndTrimVariants input_file=[] showFullBamList=false read_buffer_size=null read_filter=[] disable_read_filter=[] intervals=null excludeIntervals=null interval_set_rule=UNION interval_merging=ALL interval_padding=0 reference_sequence=/gscmnt/gc2560/core/model_data/2887491634/build21f22873ebe0486c8e6f69c15435aa96/all_sequences.fa nonDeterministicRandomSeed=false disableDithering=false maxRuntime=-1 maxRuntimeUnits=MINUTES downsampling_type=BY_SAMPLE downsample_to_fraction=null downsample_to_coverage=1000 baq=OFF baqGapOpenPenalty=40.0 refactor_NDN_cigar_string=false fix_misencoded_quality_scores=false allow_potentially_misencoded_quality_scores=false useOriginalQualities=false defaultBaseQualities=-1 performanceLog=null BQSR=null quantize_quals=0 static_quantized_quals=null round_down_quantized=false disable_indel_quals=false emit_original_quals=false preserve_qscores_less_than=6 globalQScorePrior=-1.0 validation_strictness=SILENT remove_program_records=false keep_program_records=false sample_rename_mapping_file=null unsafe=null disable_auto_index_creation_and_locking_when_reading_rods=false no_cmdline_in_header=false sites_only=false never_trim_vcf_format_field=false bcf=false bam_compression=null simplifyBAM=false disable_bam_indexing=false generate_md5=false num_threads=1 num_cpu_threads_per_data_thread=1 num_io_threads=0 monitorThreadEfficiency=false num_bam_file_handles=null read_group_black_list=null pedigree=[] pedigreeString=[] pedigreeValidationType=STRICT allow_intervals_with_unindexed_bam=false generateShadowBCF=false variant_index_type=DYNAMIC_SEEK variant_index_parameter=-1 reference_window_stop=0 phone_home= gatk_key=null tag=NA logging_level=INFO log_to_file=null help=false version=false variant=(RodBinding name=variant source=/cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-filter/fp_filter.cwl/a272ac63-6f70-44b6-ac70-d5d408d4d7d0/call-normalize_variants/inputs/1554562567/renamed.renamed.merged.sanitized.vcf.gz) dontTrimAlleles=false splitMultiallelics=false keepOriginalAC=false out=/cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-filter/fp_filter.cwl/a272ac63-6f70-44b6-ac70-d5d408d4d7d0/call-normalize_variants/execution/normalized.vcf.gz filter_reads_with_N_cigar=false filter_mismatching_base_and_quals=false filter_bases_not_stored=false">
+##GATKCommandLine.VariantFiltration=<ID=VariantFiltration,Version=3.6-0-g89b7209,Date="Fri Sep 03 21:49:26 UTC 2021",Epoch=1630705766342,CommandLineOptions="analysis_type=VariantFiltration input_file=[] showFullBamList=false read_buffer_size=null read_filter=[] disable_read_filter=[] intervals=null excludeIntervals=null interval_set_rule=UNION interval_merging=ALL interval_padding=0 reference_sequence=/gscmnt/gc2560/core/model_data/2887491634/build21f22873ebe0486c8e6f69c15435aa96/all_sequences.fa nonDeterministicRandomSeed=false disableDithering=false maxRuntime=-1 maxRuntimeUnits=MINUTES downsampling_type=BY_SAMPLE downsample_to_fraction=null downsample_to_coverage=1000 baq=OFF baqGapOpenPenalty=40.0 refactor_NDN_cigar_string=false fix_misencoded_quality_scores=false allow_potentially_misencoded_quality_scores=false useOriginalQualities=false defaultBaseQualities=-1 performanceLog=null BQSR=null quantize_quals=0 static_quantized_quals=null round_down_quantized=false disable_indel_quals=false emit_original_quals=false preserve_qscores_less_than=6 globalQScorePrior=-1.0 validation_strictness=SILENT remove_program_records=false keep_program_records=false sample_rename_mapping_file=null unsafe=null disable_auto_index_creation_and_locking_when_reading_rods=false no_cmdline_in_header=false sites_only=false never_trim_vcf_format_field=false bcf=false bam_compression=null simplifyBAM=false disable_bam_indexing=false generate_md5=false num_threads=1 num_cpu_threads_per_data_thread=1 num_io_threads=0 monitorThreadEfficiency=false num_bam_file_handles=null read_group_black_list=null pedigree=[] pedigreeString=[] pedigreeValidationType=STRICT allow_intervals_with_unindexed_bam=false generateShadowBCF=false variant_index_type=DYNAMIC_SEEK variant_index_parameter=-1 reference_window_stop=0 phone_home= gatk_key=null tag=NA logging_level=INFO log_to_file=null help=false version=false variant=(RodBinding name=variant source=/cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-merge_snvs/inputs/1554726310/output.snp.Somatic.vcf.gz) mask=(RodBinding name=mask source=/cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-merge_snvs/inputs/-1238216600/output.snp.Somatic.hc.vcf.gz) out=/cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-merge_snvs/execution/output.vcf.gz filterExpression=[] filterName=[] genotypeFilterExpression=[] genotypeFilterName=[] clusterSize=3 clusterWindowSize=0 maskExtension=0 maskName=processSomatic filterNotInMask=true missingValuesInExpressionsShouldEvaluateAsFailing=false invalidatePreviousFilters=false invertFilterExpression=false invertGenotypeFilterExpression=false setFilteredGtToNocall=false filter_reads_with_N_cigar=false filter_mismatching_base_and_quals=false filter_bases_not_stored=false">
+##bcftools_concatCommand=concat --allow-overlaps --remove-duplicates --output-type z -o /cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-merge/execution/merged.vcf.gz /cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-merge/inputs/170392853/output.vcf.gz /cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-merge/inputs/-817186838/output.vcf.gz
+##bcftools_concatVersion=1.3.1+htslib-1.3.1
+##reference=file:///gscmnt/gc2560/core/model_data/2887491634/build21f22873ebe0486c8e6f69c15435aa96/all_sequences.fa
+##source=VarScan2
+##vcfProcessLog=<InputVCF=</cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-filter/fp_filter.cwl/a272ac63-6f70-44b6-ac70-d5d408d4d7d0/call-fp_filter/inputs/889719552/decomposed.vcf.gz>,InputVCFSource=<fpfilter>,InputVCFVer=<6.0>,InputVCFParam=<"--bam-readcount /usr/bin/bam-readcount --samtools /opt/samtools/bin/samtools --output /cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-filter/fp_filter.cwl/a272ac63-6f70-44b6-ac70-d5d408d4d7d0/call-fp_filter/execution/varscan_full.vcf --reference /gscmnt/gc2560/core/model_data/2887491634/build21f22873ebe0486c8e6f69c15435aa96/all_sequences.fa --bam-file /cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-filter/fp_filter.cwl/a272ac63-6f70-44b6-ac70-d5d408d4d7d0/call-fp_filter/inputs/783508560/tumor.bam.bam --vcf-file /cromwell-executions/somatic_exome.cwl/82ed5cbb-b786-43db-96eb-5fe2ed5f2f8b/call-detect_variants/detect_variants.cwl/f58ad39e-d9d0-4b5e-afe5-71f41cc2fe05/call-varscan/varscan_pre_and_post_processing.cwl/6a9320ba-bb77-49a5-9411-a0c4c82845e5/call-filter/fp_filter.cwl/a272ac63-6f70-44b6-ac70-d5d408d4d7d0/call-fp_filter/inputs/889719552/decomposed.vcf.gz --sample H_NJ-HCC1395-HCC1395 --min-var-freq 0.05"> InputVCFgeneAnno=<.>>
+##bcftools_viewVersion=1.25+htslib-1.25
+##FILTER=<ID=indelError,Description="Likely artifact due to indel reads at this position">
+##FILTER=<ID=processSomatic,Description="Doesn't overlap a user-input mask">
+##FILTER=<ID=str10,Description="Less than 10% or more than 90% of variant supporting reads on one strand">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths for the ref and alt alleles in the order listed">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read Depth">
+##FORMAT=<ID=DP4,Number=1,Type=String,Description="Strand read counts: ref/fwd, ref/rev, var/fwd, var/rev">
+##FORMAT=<ID=FREQ,Number=1,Type=String,Description="Variant allele frequency">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype Quality">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=RD,Number=1,Type=Integer,Description="Depth of reference-supporting bases (reads1)">
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Total depth of quality bases">
+##INFO=<ID=GPV,Number=1,Type=Float,Description="Fisher's Exact Test P-value of tumor+normal versus no variant for Germline calls">
+##INFO=<ID=SOMATIC,Number=0,Type=Flag,Description="Indicates if record is a somatic mutation">
+##INFO=<ID=SPV,Number=1,Type=Float,Description="Fisher's Exact Test P-value of tumor versus normal for Somatic/LOH calls">
+##INFO=<ID=SS,Number=1,Type=String,Description="Somatic status of variant (0=Reference,1=Germline,2=Somatic,3=LOH, or 5=Unknown)">
+##INFO=<ID=SSC,Number=1,Type=String,Description="Somatic score in Phred scale (0-255) derived from somatic p-value">
+##contig=<ID=chr17,length=8500000,assembly=GRCh38>
+##INFO=<ID=OLD_MULTIALLELIC,Number=1,Type=String,Description="Original chr:pos:ref:alt encoding">
+##FILTER=<ID=NRC,Description="Unable to grab readcounts for variant allele">
+##FILTER=<ID=MVC4,Description="Less than 4 high quality reads support the variant">
+##FILTER=<ID=DETP20,Description="Average distance of the variant base to the effective 3' end is less than 0.2">
+##FILTER=<ID=MVF5,Description="Variant allele frequency is less than 0.05">
+##FILTER=<ID=RLD25,Description="Difference in average clipped read length between variant and reference supporting reads is greater than 25">
+##FILTER=<ID=PB10,Description="Average position on read less than 0.1 fraction of the relative distance from the read start or read end">
+##FILTER=<ID=MMQSD50,Description="Difference in average mismatch quality sum between variant and reference supporting reads is greater than 50">
+##FILTER=<ID=MMQS100,Description="The average mismatch quality sum of reads supporting the variant is greater than 100">
+##FILTER=<ID=SB1,Description="Reads supporting the variant have less than 0.01 fraction of the reads on one strand, but reference supporting reads are not similarly biased">
+##FILTER=<ID=MQD30,Description="Difference in average mapping quality sum between variant and reference supporting reads is greater than 30">
+##FILTER=<ID=IRC,Description="Unable to grab any sort of readcount for either the reference or the variant allele">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	H_NJ-HCC1395-HCC1395	H_NJ-HCC1395-HCC1395_BL
+chr17	219654	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=64;GPV=1;SOMATIC;SPV=0.21577;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:25,3,2,0:6.67%:28	0/0:0:34:30,4,0,0:0%:34
+chr17	445818	.	G	T	.	processSomatic;MVC4	DP=42;GPV=1;SOMATIC;SPV=0.2439;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:21:16,3,1,1:9.52%:19	0/0:0:21:18,3,0,0:0%:21
+chr17	623758	.	T	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=39;GPV=1;SOMATIC;SPV=0.19378;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:3:23:6,14,0,3:13.04%:20	0/0:0:16:5,11,0,0:0%:16
+chr17	628266	.	G	T	.	processSomatic;MVC4	DP=85;GPV=1;SOMATIC;SPV=0.21256;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:21,16,1,1:5.13%:37	0/0:0:45:23,22,0,0:0%:45
+chr17	699440	.	C	A	.	processSomatic;SB1;MVC4	DP=60;GPV=1;SOMATIC;SPV=0.19831;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:10,15,0,2:7.41%:25	0/0:0:33:17,16,0,0:0%:33
+chr17	771390	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;DETP20;MMQS100	DP=63;GPV=1;SOMATIC;SPV=0.2381;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:31:23,6,1,1:6.45%:29	0/0:0:32:24,8,0,0:0%:32
+chr17	771435	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=63;GPV=1;SOMATIC;SPV=0.19355;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:16,10,1,1:7.14%:26	0/0:0:35:22,13,0,0:0%:35
+chr17	783079	.	A	C	.	processSomatic;SB1;MVC4;MVF5;DETP20	DP=53;GPV=1;SOMATIC;SPV=0.29463;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:21,6,2,0:6.9%:27	0/0:0:24:18,6,0,0:0%:24
+chr17	783130	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=75;GPV=1;SOMATIC;SPV=0.28108;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:32,6,2,0:5%:38	0/0:0:35:26,9,0,0:0%:35
+chr17	791491	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=68;GPV=1;SOMATIC;SPV=0.21773;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:27,3,2,0:6.25%:30	0/0:0:36:34,2,0,0:0%:36
+chr17	896858	.	C	T	.	processSomatic;SB1;MVC4;RLD25;DETP20	DP=71;GPV=1;SOMATIC;SPV=0.18712;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:31:23,6,2,0:6.45%:29	0/0:0:40:30,10,0,0:0%:40
+chr17	999515	.	C	A	.	processSomatic;MVC4;MVF5	DP=96;GPV=1;SOMATIC;SPV=0.10624;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:3:46:39,4,2,1:6.52%:43	0/0:0:50:45,5,0,0:0%:50
+chr17	1031896	.	G	C	.	PB10;SB1	DP=51;GPV=1;SOMATIC;SPV=0.037082;SS=2;SSC=14	GT:AD:DP:DP4:FREQ:RD	0/1:4:17:2,11,0,4:23.53%:13	0/0:1:34:2,31,0,1:2.94%:33
+chr17	1031914	.	T	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=44;GPV=1;SOMATIC;SPV=0.11099;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:2:15:4,9,0,2:13.33%:13	0/0:0:29:4,25,0,0:0%:29
+chr17	1058788	.	T	G	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;DETP20	DP=102;GPV=1;SOMATIC;SPV=0.066861;SS=2;SSC=11	GT:AD:DP:DP4:FREQ:RD	0/1:3:42:21,18,3,0:7.14%:39	0/0:0:60:42,18,0,0:0%:60
+chr17	1073613	.	C	T	.	processSomatic;MVC4	DP=56;GPV=1;SOMATIC;SPV=0.26364;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:22,5,2,0:6.9%:27	0/0:0:27:25,2,0,0:0%:27
+chr17	1345504	.	T	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=73;GPV=1;SOMATIC;SPV=0.16553;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:16,12,0,2:6.67%:28	0/0:0:43:26,17,0,0:0%:43
+chr17	1361333	.	A	T	.	processSomatic;MVC4;MMQSD50;MMQS100	DP=49;GPV=1;SOMATIC;SPV=0.27636;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:9,15,1,1:7.69%:24	0/0:0:23:8,15,0,0:0%:23
+chr17	1362008	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=52;GPV=1;SOMATIC;SPV=0.18118;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:13,7,0,2:9.09%:20	0/0:0:29:18,11,0,0:0%:29
+chr17	1362038	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;DETP20	DP=42;GPV=1;SOMATIC;SPV=0.29384;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:5,16,2,0:8.7%:21	0/0:0:19:8,11,0,0:0%:19
+chr17	1468394	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=74;GPV=1;SOMATIC;SPV=0.26027;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:22,14,2,0:5.26%:36	0/0:0:36:21,15,0,0:0%:36
+chr17	1472296	.	A	C	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=34;GPV=1;SOMATIC;SPV=0.24242;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:17:6,9,0,2:11.76%:15	0/0:0:17:7,10,0,0:0%:17
+chr17	1474524	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=54;GPV=1;SOMATIC;SPV=0.34661;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:26,4,2,0:6.25%:30	0/0:0:22:21,1,0,0:0%:22
+chr17	1485357	.	T	TGGCCTGGGGCGTCACTCAGGGCCC	.	PASS	DP=75;GPV=1;SOMATIC;SPV=0.04939;SS=2;SSC=13	GT:AD:DP:DP4:FREQ:RD	0/1:8:44:18,18,4,4:18.18%:36	0/0:1:31:16,14,0,1:3.23%:30
+chr17	1485391	.	A	C	.	processSomatic;SB1;MVC4;MMQSD50	DP=43;GPV=1;SOMATIC;SPV=0.4186;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:14,12,0,2:7.14%:26	0/0:0:15:8,7,0,0:0%:15
+chr17	1485415	.	G	T	.	processSomatic;MVC4;MMQSD50;RLD25;MMQS100	DP=50;GPV=1;SOMATIC;SPV=0.43102;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:15,16,1,1:6.06%:31	0/0:0:17:11,6,0,0:0%:17
+chr17	1485446	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;RLD25;MMQS100	DP=43;GPV=1;SOMATIC;SPV=0.35991;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:13,11,2,0:7.69%:24	0/0:0:17:13,4,0,0:0%:17
+chr17	1496844	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=72;GPV=1;SOMATIC;SPV=0.24648;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:18,16,0,2:5.56%:34	0/0:0:36:18,18,0,0:0%:36
+chr17	1509114	.	T	G	.	processSomatic;MVC4	DP=37;GPV=1;SOMATIC;SPV=0.34685;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:18,2,2,0:9.09%:20	0/0:0:15:15,0,0,0:0%:15
+chr17	1543037	.	G	T	.	processSomatic;MVC4;MMQSD50;MMQS100	DP=40;GPV=1;SOMATIC;SPV=0.35385;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:11,11,1,1:8.33%:22	0/0:0:16:10,6,0,0:0%:16
+chr17	1586928	.	T	A	.	processSomatic;MVC4;MVF5;DETP20	DP=73;GPV=1;SOMATIC;SPV=0.14789;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:18,8,1,1:7.14%:26	0/0:0:44:33,11,0,0:0%:44
+chr17	1627675	.	A	C	.	processSomatic;SB1;MMQSD50;MMQS100	DP=67;GPV=1;SOMATIC;SPV=0.26911;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:20,13,2,0:5.71%:33	0/0:0:32:23,9,0,0:0%:32
+chr17	1628016	.	A	C	.	processSomatic;MVC4;MVF5	DP=84;GPV=1;SOMATIC;SPV=0.16093;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:9,23,1,1:5.88%:32	0/0:0:50:7,43,0,0:0%:50
+chr17	1659939	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=75;GPV=1;SOMATIC;SPV=0.22703;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:15,19,0,2:5.56%:34	0/0:0:39:26,13,0,0:0%:39
+chr17	1709665	.	T	C	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=31;GPV=1;SOMATIC;SPV=0.29247;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:17:10,5,2,0:11.76%:15	0/0:0:14:8,6,0,0:0%:14
+chr17	1745493	.	C	A	.	processSomatic;SB1;MVC4;DETP20	DP=34;GPV=1;SOMATIC;SPV=0.11765;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:2:12:1,9,0,2:16.67%:10	0/0:0:22:7,15,0,0:0%:22
+chr17	1752517	.	C	A	.	processSomatic;MVC4	DP=34;GPV=1;SOMATIC;SPV=0.33868;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:20:16,2,1,1:10%:18	0/0:0:14:10,4,0,0:0%:14
+chr17	1783251	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=80;GPV=1;SOMATIC;SPV=0.23449;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:20,17,0,2:5.13%:37	0/0:0:41:27,14,0,0:0%:41
+chr17	1811903	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=50;GPV=1;SOMATIC;SPV=0.28653;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:23,2,2,0:7.41%:25	0/0:0:23:21,2,0,0:0%:23
+chr17	1827824	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=65;GPV=1;SOMATIC;SPV=0.16875;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:19,6,2,0:7.41%:25	0/0:0:38:33,5,0,0:0%:38
+chr17	1843873	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=22;GPV=1;SOMATIC;SPV=0.28571;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:12:9,1,2,0:16.67%:10	0/0:0:10:10,0,0,0:0%:10
+chr17	1888873	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=73;GPV=1;SOMATIC;SPV=0.21347;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:15,17,1,1:5.88%:32	0/0:0:39:22,17,0,0:0%:39
+chr17	2041401	.	C	A	.	processSomatic;MVC4	DP=74;GPV=1;SOMATIC;SPV=0.24658;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:30,5,2,0:5.41%:35	0/0:0:37:34,3,0,0:0%:37
+chr17	2042312	.	A	C	.	processSomatic;PB10;MVC4;MVF5;DETP20	DP=103;GPV=1;SOMATIC;SPV=0.14849;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:9,29,1,1:5%:38	0/0:0:63:18,45,0,0:0%:63
+chr17	2236702	.	C	A	.	processSomatic;MVC4;MMQSD50	DP=116;GPV=1;SOMATIC;SPV=0.20964;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:59:16,7,1,1:8%:23	0/0:0:57:16,13,0,0:0%:29
+chr17	2282590	.	A	T	.	processSomatic;PB10;MVC4	DP=46;GPV=1;SOMATIC;SPV=0.24444;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:20,1,1,1:8.7%:21	0/0:0:23:23,0,0,0:0%:23
+chr17	2297763	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;RLD25;MMQS100	DP=25;GPV=1;SOMATIC;SPV=0.35;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:15:12,1,2,0:13.33%:13	0/0:0:10:9,1,0,0:0%:10
+chr17	2297837	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=63;GPV=1;SOMATIC;SPV=0.35996;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:29,7,2,0:5.26%:36	0/0:0:25:23,2,0,0:0%:25
+chr17	2300692	.	G	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=59;GPV=1;SOMATIC;SPV=0.25424;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:10,18,0,2:6.67%:28	0/0:0:29:9,20,0,0:0%:29
+chr17	2324164	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50;DETP20	DP=77;GPV=1;SOMATIC;SPV=0.26658;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:33,5,1,1:5%:38	0/0:0:37:32,5,0,0:0%:37
+chr17	2373557	.	C	A	.	processSomatic;MVC4	DP=68;GPV=1;SOMATIC;SPV=0.29236;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:15,20,1,1:5.41%:35	0/0:0:31:16,15,0,0:0%:31
+chr17	2393996	.	A	G	.	processSomatic;SB1;MVC4;MVF5;DETP20	DP=64;GPV=1;SOMATIC;SPV=0.20139;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:23,4,0,2:6.9%:27	0/0:0:35:34,1,0,0:0%:35
+chr17	2394028	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=87;GPV=1;SOMATIC;SPV=0.2085;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:30,8,1,1:5%:38	0/0:0:47:41,6,0,0:0%:47
+chr17	2420656	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=58;GPV=1;SOMATIC;SPV=0.31942;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:21,10,0,2:6.06%:31	0/0:0:25:18,7,0,0:0%:25
+chr17	2467695	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=25;GPV=1;SOMATIC;SPV=0.30333;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:14:12,0,2,0:14.29%:12	0/0:0:11:11,0,0,0:0%:11
+chr17	2467756	.	T	C	.	processSomatic;PB10;SB1;MVC4;MVF5;MMQSD50	DP=53;GPV=1;SOMATIC;SPV=0.40711;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:31,1,2,0:5.88%:32	0/0:0:19:16,3,0,0:0%:19
+chr17	2690527	.	C	T	.	processSomatic;MVC4;MVF5	DP=77;GPV=1;SOMATIC;SPV=0.25325;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:34,3,1,1:5.13%:37	0/0:0:38:38,0,0,0:0%:38
+chr17	2691984	.	G	A	.	PASS	DP=73;GPV=1;SOMATIC;SPV=5.34e-21;SS=2;SSC=202	GT:AD:DP:DP4:FREQ:RD	1/1:33:35:0,0,8,25:100%:0	0/0:0:38:12,26,0,0:0%:38
+chr17	2692923	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50	DP=68;GPV=1;SOMATIC;SPV=0.26119;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:14,19,1,1:5.71%:33	0/0:0:33:16,17,0,0:0%:33
+chr17	2694616	.	A	C	.	processSomatic;SB1;MVC4;DETP20	DP=38;GPV=1;SOMATIC;SPV=0.35989;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:10,11,2,0:8.7%:21	0/0:0:15:9,6,0,0:0%:15
+chr17	2694830	.	A	C	.	processSomatic;SB1;RLD25;DETP20	DP=85;GPV=1;SOMATIC;SPV=0.14892;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:3:46:21,21,3,0:6.67%:42	0/0:0:39:20,19,0,0:0%:39
+chr17	2696678	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=59;GPV=1;SOMATIC;SPV=0.25424;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:22,6,1,1:6.67%:28	0/0:0:29:22,7,0,0:0%:29
+chr17	2723970	.	T	G	.	processSomatic;SB1;MMQSD50;DETP20	DP=75;GPV=1;SOMATIC;SPV=0.28108;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:36,2,0,2:5%:38	0/0:0:35:35,0,0,0:0%:35
+chr17	2730407	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=66;GPV=1;SOMATIC;SPV=0.23124;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:28,2,2,0:6.25%:30	0/0:0:34:28,6,0,0:0%:34
+chr17	2854119	.	C	A	.	processSomatic;MVC4;MMQSD50	DP=86;GPV=1;SOMATIC;SPV=0.16279;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:14,19,2,0:5.71%:33	0/0:0:51:25,26,0,0:0%:51
+chr17	2905426	.	C	T	.	PASS	DP=31;GPV=1;SOMATIC;SPV=0.0055469;SS=2;SSC=22	GT:AD:DP:DP4:FREQ:RD	0/1:8:18:3,7,2,6:44.44%:10	0/0:0:13:4,9,0,0:0%:13
+chr17	2964109	.	A	G	.	processSomatic;SB1;MVC4;MVF5;RLD25;DETP20	DP=69;GPV=1;SOMATIC;SPV=0.23178;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:19,12,0,2:6.06%:31	0/0:0:35:19,16,0,0:0%:35
+chr17	2964128	.	A	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=65;GPV=1;SOMATIC;SPV=0.3125;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:17,17,2,0:5.56%:34	0/0:0:28:16,12,0,0:0%:28
+chr17	3020628	.	C	A	.	processSomatic;SB1;MVC4;RLD25	DP=50;GPV=1;SOMATIC;SPV=0.18857;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:6,14,0,2:9.09%:20	0/0:0:28:10,18,0,0:0%:28
+chr17	3032451	.	T	C	.	processSomatic;SB1;MVC4;MMQSD50	DP=50;GPV=1;SOMATIC;SPV=0.2449;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:25:14,9,2,0:8%:23	0/0:0:25:11,14,0,0:0%:25
+chr17	3197617	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=80;GPV=1;SOMATIC;SPV=0.23449;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:31,6,2,0:5.13%:37	0/0:0:41:37,4,0,0:0%:41
+chr17	3433669	.	G	T	.	PASS	DP=228;GPV=1;SOMATIC;SPV=2.5237e-13;SS=2;SSC=125	GT:AD:DP:DP4:FREQ:RD	0/1:36:112:64,12,26,10:32.14%:76	0/0:0:116:83,33,0,0:0%:116
+chr17	3471922	.	A	T	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=74;GPV=1;SOMATIC;SPV=0.22029;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:10,23,0,2:5.71%:33	0/0:0:39:15,24,0,0:0%:39
+chr17	3514007	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50;RLD25;DETP20	DP=66;GPV=1;SOMATIC;SPV=0.2028;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:18,10,1,1:6.67%:28	0/0:0:36:20,16,0,0:0%:36
+chr17	3516636	.	C	T	.	processSomatic;MVC4	DP=33;GPV=1;SOMATIC;SPV=0.125;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:2:12:4,6,0,2:16.67%:10	0/0:0:21:8,13,0,0:0%:21
+chr17	3527994	.	G	T	.	processSomatic	DP=59;GPV=1;SOMATIC;SPV=0.34775;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:30,3,2,0:5.71%:33	0/0:0:24:22,2,0,0:0%:24
+chr17	3577821	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=53;GPV=1;SOMATIC;SPV=0.25472;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:10,15,0,2:7.41%:25	0/0:0:26:13,13,0,0:0%:26
+chr17	3580567	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50;RLD25;MMQS100	DP=49;GPV=1;SOMATIC;SPV=0.34524;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:17,10,1,1:6.9%:27	0/0:0:20:11,9,0,0:0%:20
+chr17	3655112	.	C	A	.	processSomatic;SB1;MVC4;MVF5	DP=69;GPV=1;SOMATIC;SPV=0.21142;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:25,5,2,0:6.25%:30	0/0:0:37:27,10,0,0:0%:37
+chr17	3664319	.	C	T	.	processSomatic;MVC4;MMQSD50	DP=71;GPV=1;SOMATIC;SPV=0.26801;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:18,17,1,1:5.41%:35	0/0:0:34:21,13,0,0:0%:34
+chr17	3688567	.	A	G	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=70;GPV=1;SOMATIC;SPV=0.24638;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:28,5,1,1:5.71%:33	0/0:0:35:29,6,0,0:0%:35
+chr17	3688573	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=66;GPV=1;SOMATIC;SPV=0.26154;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:26,6,2,0:5.88%:32	0/0:0:32:29,3,0,0:0%:32
+chr17	3690409	.	G	T	.	processSomatic;MVC4	DP=77;GPV=1;SOMATIC;SPV=0.25325;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:32,5,2,0:5.13%:37	0/0:0:38:34,4,0,0:0%:38
+chr17	3751931	.	T	G	.	processSomatic;MVC4;MMQSD50;RLD25;MMQS100	DP=39;GPV=1;SOMATIC;SPV=0.40486;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:25:4,19,1,1:8%:23	0/0:0:14:6,8,0,0:0%:14
+chr17	3755939	.	T	G	.	processSomatic;MVC4;MVF5;MMQSD50	DP=65;GPV=1;SOMATIC;SPV=0.20913;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:14,14,1,1:6.67%:28	0/0:0:35:19,16,0,0:0%:35
+chr17	3814240	.	C	T	.	processSomatic;PB10;SB1;MVC4;MMQSD50;DETP20	DP=45;GPV=1;SOMATIC;SPV=0.23333;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:20,0,2,0:9.09%:20	0/0:0:23:20,3,0,0:0%:23
+chr17	3822005	.	T	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=49;GPV=1;SOMATIC;SPV=0.34524;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:22,5,0,2:6.9%:27	0/0:0:20:14,6,0,0:0%:20
+chr17	3825838	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=53;GPV=1;SOMATIC;SPV=0.33745;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:31:17,12,0,2:6.45%:29	0/0:0:22:14,8,0,0:0%:22
+chr17	3872518	.	T	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=57;GPV=1;SOMATIC;SPV=0.27256;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:25,3,2,0:6.67%:28	0/0:0:27:27,0,0,0:0%:27
+chr17	3904985	.	C	A	.	processSomatic;MVC4;DETP20	DP=38;GPV=1;SOMATIC;SPV=0.27027;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:20:10,8,1,1:10%:18	0/0:0:18:9,9,0,0:0%:18
+chr17	3930534	.	C	A	.	processSomatic;MVC4	DP=62;GPV=1;SOMATIC;SPV=0.15865;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:25:11,12,1,1:8%:23	0/0:0:37:16,21,0,0:0%:37
+chr17	3943598	.	G	C	.	PB10;MVC4	DP=74;GPV=1;SOMATIC;SPV=0.0047619;SS=2;SSC=23	GT:AD:DP:DP4:FREQ:RD	1/1:2:39:0,0,1,1:100%:0	0/0:0:35:11,8,0,0:0%:19
+chr17	3944878	.	C	A	.	processSomatic;MVC4;MMQSD50;DETP20;MMQS100	DP=55;GPV=1;SOMATIC;SPV=0.30618;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:13,14,1,1:6.9%:27	0/0:0:26:11,12,0,0:0%:23
+chr17	3945120	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=76;GPV=1;SOMATIC;SPV=0.23368;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:23,12,2,0:5.41%:35	0/0:0:39:28,11,0,0:0%:39
+chr17	3951542	.	G	GC	.	processSomatic;SB1	DP=60;GPV=1;SOMATIC;SPV=0.24576;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:17,11,0,2:6.67%:28	0/0:0:30:17,13,0,0:0%:30
+chr17	4042365	.	G	T	.	processSomatic;PB10;SB1;MVC4;MMQSD50;DETP20	DP=58;GPV=1;SOMATIC;SPV=0.18149;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:25:18,5,2,0:8%:23	0/0:0:33:31,2,0,0:0%:33
+chr17	4054238	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50	DP=73;GPV=1;SOMATIC;SPV=0.22641;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:19,14,1,1:5.71%:33	0/0:0:38:14,24,0,0:0%:38
+chr17	4059181	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=68;GPV=1;SOMATIC;SPV=0.32529;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:30,7,2,0:5.13%:37	0/0:0:29:25,4,0,0:0%:29
+chr17	4059182	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=68;GPV=1;SOMATIC;SPV=0.34241;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:31,7,2,0:5%:38	0/0:0:28:24,4,0,0:0%:28
+chr17	4062986	.	G	A	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=64;GPV=1;SOMATIC;SPV=0.29514;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:6,27,1,1:5.71%:33	0/0:0:29:9,20,0,0:0%:29
+chr17	4072833	.	G	A	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=28;GPV=1;SOMATIC;SPV=0.13889;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:3:15:2,10,0,3:20%:12	0/0:0:13:3,10,0,0:0%:13
+chr17	4074375	.	G	T	.	processSomatic;MVC4	DP=83;GPV=1;SOMATIC;SPV=0.21775;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:14,23,1,1:5.13%:37	0/0:0:44:22,22,0,0:0%:44
+chr17	4087385	.	A	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=38;GPV=1;SOMATIC;SPV=0.4623;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:22,2,2,0:7.69%:24	0/0:0:12:10,2,0,0:0%:12
+chr17	4102504	.	G	T	.	processSomatic;SB1;MVC4	DP=28;GPV=1;SOMATIC;SPV=0.40476;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:18:1,15,0,2:11.11%:16	0/0:0:10:0,10,0,0:0%:10
+chr17	4179709	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=70;GPV=1;SOMATIC;SPV=0.19255;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:31:28,1,1,1:6.45%:29	0/0:0:39:36,3,0,0:0%:39
+chr17	4296818	.	G	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=70;GPV=1;SOMATIC;SPV=0.20972;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:3:42:28,11,0,3:7.14%:39	0/0:0:28:15,13,0,0:0%:28
+chr17	4499471	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=49;GPV=1;SOMATIC;SPV=0.23469;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:5,17,0,2:8.33%:22	0/0:0:25:9,16,0,0:0%:25
+chr17	4499478	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=48;GPV=1;SOMATIC;SPV=0.24468;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:5,17,0,2:8.33%:22	0/0:0:24:8,16,0,0:0%:24
+chr17	4530845	.	A	C	.	processSomatic;PB10;SB1;MVC4;MMQSD50	DP=58;GPV=1;SOMATIC;SPV=0.19661;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:10,14,0,2:7.69%:24	0/0:0:32:16,16,0,0:0%:32
+chr17	4533936	.	A	G	.	processSomatic;PB10;SB1;MVC4;MVF5;MMQSD50;DETP20	DP=54;GPV=1;SOMATIC;SPV=0.26415;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:11,15,1,1:7.14%:26	0/0:0:26:7,19,0,0:0%:26
+chr17	4541765	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;RLD25	DP=55;GPV=1;SOMATIC;SPV=0.35556;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:29,2,2,0:6.06%:31	0/0:0:22:22,0,0,0:0%:22
+chr17	4545725	.	T	C	.	PASS	DP=157;GPV=1;SOMATIC;SPV=2.2573e-10;SS=2;SSC=96	GT:AD:DP:DP4:FREQ:RD	0/1:25:72:30,17,19,6:34.72%:47	0/0:0:85:49,36,0,0:0%:85
+chr17	4548719	.	G	T	.	processSomatic;MVC4;RLD25	DP=48;GPV=1;SOMATIC;SPV=0.24468;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:10,12,2,0:8.33%:22	0/0:0:24:14,10,0,0:0%:24
+chr17	4555044	.	G	T	.	processSomatic;PB10;SB1;MVC4;MVF5	DP=66;GPV=1;SOMATIC;SPV=0.29371;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:20,14,2,0:5.56%:34	0/0:0:30:21,9,0,0:0%:30
+chr17	4592272	.	A	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=28;GPV=1;SOMATIC;SPV=0.31746;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:16:14,0,2,0:12.5%:14	0/0:0:12:11,1,0,0:0%:12
+chr17	4638536	.	G	T	.	processSomatic;MVC4;MVF5;RLD25	DP=64;GPV=1;SOMATIC;SPV=0.27827;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:20,12,1,1:5.88%:32	0/0:0:30:22,8,0,0:0%:30
+chr17	4638758	.	C	T	.	processSomatic;PB10;SB1;MVC4;MVF5;DETP20	DP=80;GPV=1;SOMATIC;SPV=0.21616;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:24,11,0,2:5.41%:35	0/0:0:42:32,10,0,0:0%:42
+chr17	4682751	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=89;GPV=1;SOMATIC;SPV=0.17952;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:32,4,2,0:5.26%:36	0/0:0:51:47,4,0,0:0%:51
+chr17	4691026	.	G	T	.	processSomatic;PB10;SB1;MVC4;MVF5	DP=57;GPV=1;SOMATIC;SPV=0.33083;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:13,18,0,2:6.06%:31	0/0:0:24:12,12,0,0:0%:24
+chr17	4718726	.	G	T	.	processSomatic;MVC4;DETP20	DP=52;GPV=1;SOMATIC;SPV=0.20814;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:8,14,2,0:8.33%:22	0/0:0:28:13,15,0,0:0%:28
+chr17	4742532	.	C	T	.	processSomatic;PB10;SB1;MVC4;MVF5	DP=64;GPV=1;SOMATIC;SPV=0.3125;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:19,15,0,2:5.56%:34	0/0:0:28:13,15,0,0:0%:28
+chr17	4743691	.	C	A	.	processSomatic	DP=39;GPV=1;SOMATIC;SPV=0.19378;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:3:23:17,3,3,0:13.04%:20	0/0:0:16:13,3,0,0:0%:16
+chr17	4796326	.	T	G	.	processSomatic;SB1;MVC4;MVF5;DETP20	DP=50;GPV=1;SOMATIC;SPV=0.20653;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:11,10,1,1:8.7%:21	0/0:0:27:14,13,0,0:0%:27
+chr17	4809268	.	GTC	G	.	processSomatic;SB1;MVC4;MVF5	DP=75;GPV=1;SOMATIC;SPV=0.25333;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:21,15,2,0:5.26%:36	0/0:0:37:24,13,0,0:0%:37
+chr17	4818361	.	TGGACAGAATCCTGAA	T	.	PASS	DP=87;GPV=1;SOMATIC;SPV=0.00034679;SS=2;SSC=34	GT:AD:DP:DP4:FREQ:RD	0/1:13:50:25,12,5,8:26%:37	0/0:0:37:31,6,0,0:0%:37
+chr17	4878255	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=41;GPV=1;SOMATIC;SPV=0.23171;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:20:18,0,2,0:10%:18	0/0:0:21:20,1,0,0:0%:21
+chr17	4880912	.	T	C	.	processSomatic;SB1;MVC4;RLD25	DP=33;GPV=1;SOMATIC;SPV=0.28977;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:18:15,1,2,0:11.11%:16	0/0:0:15:14,1,0,0:0%:15
+chr17	4884446	.	C	A	.	processSomatic	DP=74;GPV=1;SOMATIC;SPV=0.28878;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:21,17,2,0:5%:38	0/0:0:34:22,12,0,0:0%:34
+chr17	4884496	.	T	A	.	processSomatic;PB10;SB1;MVC4;DETP20	DP=51;GPV=1;SOMATIC;SPV=0.31843;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:7,20,2,0:6.9%:27	0/0:0:22:11,11,0,0:0%:22
+chr17	4886716	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=58;GPV=1;SOMATIC;SPV=0.31942;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:10,21,0,2:6.06%:31	0/0:0:25:7,18,0,0:0%:25
+chr17	4892378	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=77;GPV=1;SOMATIC;SPV=0.20335;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:22,11,2,0:5.71%:33	0/0:0:42:32,10,0,0:0%:42
+chr17	4896109	.	C	A	.	processSomatic;MMQSD50	DP=113;GPV=1;SOMATIC;SPV=0.12497;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:3:57:44,10,3,0:5.26%:54	0/0:0:56:41,15,0,0:0%:56
+chr17	4899626	.	C	A	.	processSomatic;MVC4	DP=52;GPV=1;SOMATIC;SPV=0.26471;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:12,13,1,1:7.41%:25	0/0:0:25:10,15,0,0:0%:25
+chr17	4901919	.	T	G	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=93;GPV=1;SOMATIC;SPV=0.17031;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:3:52:36,13,2,1:5.77%:49	0/0:0:41:33,8,0,0:0%:41
+chr17	4932222	.	C	A	.	processSomatic;SB1;MVC4	DP=45;GPV=1;SOMATIC;SPV=0.25556;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:21,0,2,0:8.7%:21	0/0:0:22:18,4,0,0:0%:22
+chr17	4955029	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=64;GPV=1;SOMATIC;SPV=0.24603;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:28,2,2,0:6.25%:30	0/0:0:32:31,1,0,0:0%:32
+chr17	4986892	.	T	C	.	processSomatic;SB1;MVC4	DP=50;GPV=1;SOMATIC;SPV=0.30857;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:24,2,2,0:7.14%:26	0/0:0:22:21,1,0,0:0%:22
+chr17	5002884	.	T	C	.	processSomatic;SB1;MVC4;MMQSD50;DETP20	DP=42;GPV=1;SOMATIC;SPV=0.26829;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:3,17,2,0:9.09%:20	0/0:0:20:4,16,0,0:0%:20
+chr17	5003900	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50	DP=64;GPV=1;SOMATIC;SPV=0.1875;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:23,3,1,1:7.14%:26	0/0:0:36:28,8,0,0:0%:36
+chr17	5007047	.	C	T	.	PASS	DP=121;GPV=1;SOMATIC;SPV=4.4471e-08;SS=2;SSC=73	GT:AD:DP:DP4:FREQ:RD	0/1:22:62:26,14,16,6:35.48%:40	0/0:0:59:38,21,0,0:0%:59
+chr17	5106557	.	T	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=54;GPV=1;SOMATIC;SPV=0.26415;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:9,17,0,2:7.14%:26	0/0:0:26:7,19,0,0:0%:26
+chr17	5130367	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=75;GPV=1;SOMATIC;SPV=0.28108;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:28,10,2,0:5%:38	0/0:0:35:27,8,0,0:0%:35
+chr17	5133051	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=56;GPV=1;SOMATIC;SPV=0.21104;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:15,9,0,2:7.69%:24	0/0:0:30:10,20,0,0:0%:30
+chr17	5168706	.	C	T	.	processSomatic;SB1;MVC4;MVF5;RLD25	DP=58;GPV=1;SOMATIC;SPV=0.31942;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:27,4,2,0:6.06%:31	0/0:0:25:24,1,0,0:0%:25
+chr17	5171729	.	G	A	.	processSomatic;MVC4;MVF5;MMQSD50	DP=65;GPV=1;SOMATIC;SPV=0.32019;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:13,22,1,1:5.41%:35	0/0:0:28:11,17,0,0:0%:28
+chr17	5346789	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=58;GPV=1;SOMATIC;SPV=0.33938;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:28,4,2,0:5.88%:32	0/0:0:24:21,3,0,0:0%:24
+chr17	5350424	.	A	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=47;GPV=1;SOMATIC;SPV=0.3247;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:21,4,2,0:7.41%:25	0/0:0:20:16,4,0,0:0%:20
+chr17	5350440	.	T	A	.	processSomatic;SB1;MVC4	DP=56;GPV=1;SOMATIC;SPV=0.26364;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:20,7,2,0:6.9%:27	0/0:0:27:20,7,0,0:0%:27
+chr17	5377272	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;DETP20	DP=63;GPV=1;SOMATIC;SPV=0.27035;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:17,14,0,2:6.06%:31	0/0:0:30:14,16,0,0:0%:30
+chr17	5380354	.	T	C	.	processSomatic;MVC4	DP=28;GPV=1;SOMATIC;SPV=0.45238;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:19:13,4,2,0:10.53%:17	0/0:0:9:8,1,0,0:0%:9
+chr17	5387145	.	G	T	.	processSomatic;MVC4	DP=51;GPV=1;SOMATIC;SPV=0.46667;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:14,19,0,2:5.71%:33	0/0:0:16:4,12,0,0:0%:16
+chr17	5408819	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50	DP=78;GPV=1;SOMATIC;SPV=0.24675;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:25,12,2,0:5.13%:37	0/0:0:39:27,12,0,0:0%:39
+chr17	5421291	.	C	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=62;GPV=1;SOMATIC;SPV=0.19989;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:21,5,2,0:7.14%:26	0/0:0:34:30,4,0,0:0%:34
+chr17	5426040	.	C	A	.	processSomatic;MVC4	DP=60;GPV=1;SOMATIC;SPV=0.24576;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:19,9,1,1:6.67%:28	0/0:0:30:19,11,0,0:0%:30
+chr17	5438132	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50	DP=97;GPV=1;SOMATIC;SPV=0.22049;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:3:59:42,14,2,1:5.08%:56	0/0:0:38:30,8,0,0:0%:38
+chr17	5453515	.	G	T	.	processSomatic;SB1;MVC4	DP=24;GPV=1;SOMATIC;SPV=0.23913;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:12:9,1,2,0:16.67%:10	0/0:0:12:11,1,0,0:0%:12
+chr17	5453534	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=34;GPV=1;SOMATIC;SPV=0.24242;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:17:13,2,1,1:11.76%:15	0/0:0:17:16,1,0,0:0%:17
+chr17	5462359	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50	DP=81;GPV=1;SOMATIC;SPV=0.16296;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:27,4,1,1:6.06%:31	0/0:0:48:39,9,0,0:0%:48
+chr17	5480196	.	C	T	.	processSomatic;MVC4	DP=25;GPV=1;SOMATIC;SPV=0.18333;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:11:5,4,1,1:18.18%:9	0/0:0:14:7,7,0,0:0%:14
+chr17	5482849	.	C	A	.	processSomatic;MVC4;MMQSD50;MMQS100	DP=33;GPV=1;SOMATIC;SPV=0.4375;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:13,7,1,1:9.09%:20	0/0:0:11:9,2,0,0:0%:11
+chr17	5486220	.	G	T	.	processSomatic;MVC4;MMQSD50;RLD25;MMQS100	DP=44;GPV=1;SOMATIC;SPV=0.14376;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:17:0,15,0,2:11.76%:15	0/0:0:27:2,25,0,0:0%:27
+chr17	5501001	.	C	T	.	processSomatic;MVC4	DP=79;GPV=1;SOMATIC;SPV=0.14119;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:13,15,2,0:6.67%:28	0/0:0:49:27,22,0,0:0%:49
+chr17	5536810	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=45;GPV=1;SOMATIC;SPV=0.21212;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:21:14,5,2,0:9.52%:19	0/0:0:24:22,2,0,0:0%:24
+chr17	6088038	.	A	C	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=85;GPV=1;SOMATIC;SPV=0.20756;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:28,9,2,0:5.13%:37	0/0:0:46:39,7,0,0:0%:46
+chr17	6428548	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=56;GPV=1;SOMATIC;SPV=0.15;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:4,16,0,2:9.09%:20	0/0:0:34:12,22,0,0:0%:34
+chr17	6450132	.	C	A	.	processSomatic;MVC4;MMQSD50	DP=54;GPV=1;SOMATIC;SPV=0.30398;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:14,14,1,1:6.67%:28	0/0:0:24:11,13,0,0:0%:24
+chr17	6461518	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=82;GPV=1;SOMATIC;SPV=0.23487;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:26,12,2,0:5%:38	0/0:0:42:28,14,0,0:0%:42
+chr17	6464762	.	C	A	.	processSomatic;MVC4	DP=65;GPV=1;SOMATIC;SPV=0.28606;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:11,22,1,1:5.71%:33	0/0:0:30:16,14,0,0:0%:30
+chr17	6474560	.	G	T	.	processSomatic;MMQSD50	DP=115;GPV=1;SOMATIC;SPV=0.081049;SS=2;SSC=10	GT:AD:DP:DP4:FREQ:RD	0/1:4:63:37,20,3,1:6.56%:57	0/0:0:52:31,21,0,0:0%:52
+chr17	6589935	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=63;GPV=1;SOMATIC;SPV=0.35996;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:21,15,1,1:5.26%:36	0/0:0:25:16,9,0,0:0%:25
+chr17	6589940	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=66;GPV=1;SOMATIC;SPV=0.32774;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:21,15,2,0:5.26%:36	0/0:0:28:18,10,0,0:0%:28
+chr17	6600399	.	G	T	.	processSomatic;MVC4;MMQSD50	DP=48;GPV=1;SOMATIC;SPV=0.24468;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:18,4,2,0:8.33%:22	0/0:0:24:18,6,0,0:0%:24
+chr17	6607032	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=31;GPV=1;SOMATIC;SPV=0.4086;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:20:8,10,2,0:10%:18	0/0:0:11:7,4,0,0:0%:11
+chr17	6628701	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50	DP=85;GPV=1;SOMATIC;SPV=0.26562;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:3:55:33,19,1,2:5.45%:52	0/0:0:30:17,13,0,0:0%:30
+chr17	6642176	.	C	A	.	processSomatic;MVC4;DETP20	DP=21;GPV=1;SOMATIC;SPV=0.21429;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:10:8,0,0,2:20%:8	0/0:0:11:10,1,0,0:0%:11
+chr17	6642371	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=27;GPV=1;SOMATIC;SPV=0.25926;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:14:7,5,0,2:14.29%:12	0/0:0:13:6,7,0,0:0%:13
+chr17	6651450	.	G	T	.	processSomatic;MVC4	DP=65;GPV=1;SOMATIC;SPV=0.23846;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:28,2,2,0:6.25%:30	0/0:0:33:31,2,0,0:0%:33
+chr17	6756258	.	T	G	.	processSomatic;SB1;MVC4;DETP20	DP=90;GPV=1;SOMATIC;SPV=0.12921;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:3:46:15,28,3,0:6.52%:43	0/0:0:44:22,22,0,0:0%:44
+chr17	6756284	.	T	G	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=44;GPV=1;SOMATIC;SPV=0.18076;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:19:8,9,0,2:10.53%:17	0/0:0:25:16,9,0,0:0%:25
+chr17	6756294	.	T	G	.	processSomatic;SB1;MVC4;MVF5	DP=50;GPV=1;SOMATIC;SPV=0.17143;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:21:4,15,1,1:9.52%:19	0/0:0:29:14,15,0,0:0%:29
+chr17	6799962	.	A	T	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=50;GPV=1;SOMATIC;SPV=0.45796;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:31,1,1,1:5.88%:32	0/0:0:16:15,1,0,0:0%:16
+chr17	6800702	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=67;GPV=1;SOMATIC;SPV=0.35278;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:37,1,2,0:5%:38	0/0:0:27:26,1,0,0:0%:27
+chr17	6819165	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=67;GPV=1;SOMATIC;SPV=0.25373;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:27,5,2,0:5.88%:32	0/0:0:33:32,1,0,0:0%:33
+chr17	6999026	.	A	G	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;RLD25;DETP20	DP=75;GPV=1;SOMATIC;SPV=0.26703;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:27,10,0,2:5.13%:37	0/0:0:36:19,17,0,0:0%:36
+chr17	7009703	.	C	A	.	processSomatic;MVC4	DP=40;GPV=1;SOMATIC;SPV=0.29615;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:20,0,2,0:9.09%:20	0/0:0:18:17,1,0,0:0%:18
+chr17	7010161	.	T	G	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=85;GPV=1;SOMATIC;SPV=0.21849;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:20,18,2,0:5%:38	0/0:0:45:22,23,0,0:0%:45
+chr17	7014959	.	C	G	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=68;GPV=1;SOMATIC;SPV=0.27656;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:20,14,0,2:5.56%:34	0/0:0:32:12,20,0,0:0%:32
+chr17	7108427	.	C	T	.	processSomatic;MVC4	DP=77;GPV=1;SOMATIC;SPV=0.18045;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:27,4,2,0:6.06%:31	0/0:0:44:35,9,0,0:0%:44
+chr17	7217452	.	T	C	.	processSomatic;MVC4;MMQSD50;RLD25;MMQS100	DP=19;GPV=1;SOMATIC;SPV=0.21053;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:9:6,1,1,1:22.22%:7	0/0:0:10:9,1,0,0:0%:10
+chr17	7217515	.	T	G	.	processSomatic;MVC4	DP=36;GPV=1;SOMATIC;SPV=0.17647;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:16:13,0,2,0:13.33%:13	0/0:0:20:20,0,0,0:0%:20
+chr17	7224624	.	A	C	.	processSomatic;SB1;MVC4;RLD25;DETP20	DP=63;GPV=1;SOMATIC;SPV=0.35996;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:12,24,2,0:5.26%:36	0/0:0:25:6,19,0,0:0%:25
+chr17	7227996	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=76;GPV=1;SOMATIC;SPV=0.24667;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:22,14,2,0:5.26%:36	0/0:0:38:25,13,0,0:0%:38
+chr17	7230762	.	C	T	.	processSomatic;MVC4;MMQSD50	DP=64;GPV=1;SOMATIC;SPV=0.1875;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:14,12,1,1:7.14%:26	0/0:0:36:22,14,0,0:0%:36
+chr17	7240924	.	G	T	.	processSomatic;MVC4	DP=48;GPV=1;SOMATIC;SPV=0.38564;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:16,12,1,1:6.67%:28	0/0:0:18:10,8,0,0:0%:18
+chr17	7241661	.	G	T	.	processSomatic;MVC4	DP=51;GPV=1;SOMATIC;SPV=0.16471;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:21:14,5,1,1:9.52%:19	0/0:0:30:15,15,0,0:0%:30
+chr17	7294152	.	G	T	.	processSomatic;PB10;SB1;MVC4;MVF5	DP=95;GPV=1;SOMATIC;SPV=0.16596;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:34,3,2,0:5.13%:37	0/0:0:56:50,6,0,0:0%:56
+chr17	7310841	.	G	GT	.	processSomatic;MVC4;MVF5	DP=123;GPV=1;SOMATIC;SPV=0.10196;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:3:58:37,18,2,1:5.17%:55	0/0:0:65:43,22,0,0:0%:65
+chr17	7316325	.	A	C	.	processSomatic;SB1;MVC4;MVF5	DP=81;GPV=1;SOMATIC;SPV=0.19444;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:15,19,1,1:5.56%:34	0/0:0:45:24,21,0,0:0%:45
+chr17	7318974	.	G	T	.	processSomatic;MVC4	DP=51;GPV=1;SOMATIC;SPV=0.19843;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:23:20,1,2,0:8.7%:21	0/0:0:28:26,2,0,0:0%:28
+chr17	7319252	.	G	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=65;GPV=1;SOMATIC;SPV=0.20913;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:16,12,0,2:6.67%:28	0/0:0:35:13,22,0,0:0%:35
+chr17	7325164	.	A	C	.	processSomatic;MVC4;MMQSD50	DP=45;GPV=1;SOMATIC;SPV=0.3394;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:3:32:6,22,1,2:9.68%:28	0/0:0:13:3,10,0,0:0%:13
+chr17	7343619	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50	DP=75;GPV=1;SOMATIC;SPV=0.25333;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:15,21,1,1:5.26%:36	0/0:0:37:24,13,0,0:0%:37
+chr17	7393067	.	A	T	.	processSomatic;MVC4;MVF5	DP=89;GPV=1;SOMATIC;SPV=0.15194;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:19,14,1,1:5.71%:33	0/0:0:54:37,17,0,0:0%:54
+chr17	7402975	.	T	G	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=25;GPV=1;SOMATIC;SPV=0.30333;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:14:10,2,2,0:14.29%:12	0/0:0:11:8,3,0,0:0%:11
+chr17	7403957	.	G	T	.	processSomatic;SB1;MVC4;MVF5;DETP20	DP=82;GPV=1;SOMATIC;SPV=0.20054;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:29,6,2,0:5.41%:35	0/0:0:45:40,5,0,0:0%:45
+chr17	7403960	.	G	T	.	processSomatic;MVC4;MVF5	DP=84;GPV=1;SOMATIC;SPV=0.20166;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:30,6,1,1:5.26%:36	0/0:0:46:39,7,0,0:0%:46
+chr17	7417774	.	A	C	.	processSomatic;MVC4;MVF5;MMQSD50;MMQS100	DP=71;GPV=1;SOMATIC;SPV=0.23944;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:16,17,1,1:5.71%:33	0/0:0:36:23,13,0,0:0%:36
+chr17	7439588	.	T	C	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=89;GPV=1;SOMATIC;SPV=0.17952;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:32,4,2,0:5.26%:36	0/0:0:51:48,3,0,0:0%:51
+chr17	7441013	.	C	A	.	processSomatic;SB1;MVC4;MVF5	DP=80;GPV=1;SOMATIC;SPV=0.16709;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:11,20,0,2:6.06%:31	0/0:0:47:14,33,0,0:0%:47
+chr17	7442453	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50;RLD25	DP=102;GPV=1;SOMATIC;SPV=0.1528;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:3:55:39,13,1,2:5.45%:52	0/0:0:47:36,11,0,0:0%:47
+chr17	7446123	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=58;GPV=1;SOMATIC;SPV=0.19661;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:15,9,0,2:7.69%:24	0/0:0:32:25,7,0,0:0%:32
+chr17	7456007	.	A	C	.	processSomatic;MVC4;MVF5;MMQSD50;RLD25;DETP20	DP=47;GPV=1;SOMATIC;SPV=0.51896;SS=2;SSC=2	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:13,19,1,1:5.88%:32	0/0:0:13:4,9,0,0:0%:13
+chr17	7482953	.	C	T	.	MMQSD50;MQD30	DP=341;GPV=1;SOMATIC;SPV=0.0016733;SS=2;SSC=27	GT:AD:DP:DP4:FREQ:RD	0/1:20:172:89,63,2,18:11.63%:152	0/0:5:169:84,80,0,5:2.96%:164
+chr17	7512615	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;RLD25;MMQS100	DP=59;GPV=1;SOMATIC;SPV=0.28989;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:13,17,2,0:6.25%:30	0/0:0:27:17,10,0,0:0%:27
+chr17	7565745	.	T	G	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;RLD25;DETP20;MMQS100	DP=76;GPV=1;SOMATIC;SPV=0.24667;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:25,11,0,2:5.26%:36	0/0:0:38:27,11,0,0:0%:38
+chr17	7578568	.	C	A	.	processSomatic	DP=75;GPV=1;SOMATIC;SPV=0.083319;SS=2;SSC=10	GT:AD:DP:DP4:FREQ:RD	0/1:4:41:12,25,2,2:9.76%:37	0/0:0:34:6,28,0,0:0%:34
+chr17	7587325	.	C	A	.	processSomatic;MVC4;MVF5;MMQSD50	DP=75;GPV=1;SOMATIC;SPV=0.26703;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:21,16,1,1:5.13%:37	0/0:0:36:22,14,0,0:0%:36
+chr17	7588500	.	G	C	.	PASS	DP=95;GPV=1;SOMATIC;SPV=1.1537e-17;SS=2;SSC=169	GT:AD:DP:DP4:FREQ:RD	1/1:39:49:6,4,27,12:79.59%:10	0/0:0:46:31,15,0,0:0%:46
+chr17	7601361	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=35;GPV=1;SOMATIC;SPV=0.25714;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:18:15,1,2,0:11.11%:16	0/0:0:17:16,1,0,0:0%:17
+chr17	7630605	.	A	C	.	processSomatic;MVC4	DP=49;GPV=1;SOMATIC;SPV=0.27636;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:26:9,15,1,1:7.69%:24	0/0:0:23:14,9,0,0:0%:23
+chr17	7669657	.	G	T	.	processSomatic;MVC4	DP=60;GPV=1;SOMATIC;SPV=0.22938;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:16,11,1,1:6.9%:27	0/0:0:31:19,12,0,0:0%:31
+chr17	7674165	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=61;GPV=1;SOMATIC;SPV=0.1918;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:20,5,2,0:7.41%:25	0/0:0:34:24,10,0,0:0%:34
+chr17	7675088	.	C	T	.	PASS	DP=136;GPV=1;SOMATIC;SPV=2.845e-40;SS=2;SSC=255	GT:AD:DP:DP4:FREQ:RD	1/1:74:74:0,0,51,23:100%:0	0/0:0:62:45,17,0,0:0%:62
+chr17	7689356	.	C	A	.	processSomatic;MVC4;MVF5	DP=61;GPV=1;SOMATIC;SPV=0.28852;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:10,21,1,1:6.06%:31	0/0:0:28:17,11,0,0:0%:28
+chr17	7708795	.	C	A	.	processSomatic;SB1;MVC4	DP=41;GPV=1;SOMATIC;SPV=0.33659;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:8,14,0,2:8.33%:22	0/0:0:17:3,14,0,0:0%:17
+chr17	7734706	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50	DP=76;GPV=1;SOMATIC;SPV=0.27368;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:16,22,0,2:5%:38	0/0:0:36:17,19,0,0:0%:36
+chr17	7739689	.	G	T	.	processSomatic;MVC4;MMQSD50;MMQS100	DP=65;GPV=1;SOMATIC;SPV=0.19519;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:27,0,2,0:6.9%:27	0/0:0:36:34,2,0,0:0%:36
+chr17	7739719	.	G	A	.	processSomatic;MVC4;MVF5;DETP20	DP=95;GPV=1;SOMATIC;SPV=0.15745;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:34,2,1,1:5.26%:36	0/0:0:57:53,4,0,0:0%:57
+chr17	7763742	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=41;GPV=1;SOMATIC;SPV=0.28171;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:18,2,2,0:9.09%:20	0/0:0:19:19,0,0,0:0%:19
+chr17	7774994	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=65;GPV=1;SOMATIC;SPV=0.35625;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:23,14,0,2:5.13%:37	0/0:0:26:14,12,0,0:0%:26
+chr17	7781008	.	C	A	.	processSomatic	DP=84;GPV=1;SOMATIC;SPV=0.139;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:3:44:36,5,3,0:6.82%:41	0/0:0:40:28,12,0,0:0%:40
+chr17	7793201	.	T	A	.	processSomatic;MVC4;MMQSD50	DP=93;GPV=1;SOMATIC;SPV=0.17321;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:26,11,0,2:5.13%:37	0/0:0:54:31,23,0,0:0%:54
+chr17	7796700	.	G	A	.	processSomatic;MVC4	DP=49;GPV=1;SOMATIC;SPV=0.34524;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:9,18,1,1:6.9%:27	0/0:0:20:5,15,0,0:0%:20
+chr17	7797150	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=59;GPV=1;SOMATIC;SPV=0.28989;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:20,10,2,0:6.25%:30	0/0:0:27:20,7,0,0:0%:27
+chr17	7804527	.	G	T	.	processSomatic;MVC4;MVF5;MMQSD50;DETP20;MMQS100	DP=70;GPV=1;SOMATIC;SPV=0.26087;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:7,27,1,1:5.56%:34	0/0:0:34:8,26,0,0:0%:34
+chr17	7846060	.	A	C	.	processSomatic;SB1;MMQSD50;RLD25;DETP20	DP=48;GPV=1;SOMATIC;SPV=0.076896;SS=2;SSC=11	GT:AD:DP:DP4:FREQ:RD	0/1:3:21:5,13,3,0:14.29%:18	0/0:0:27:7,20,0,0:0%:27
+chr17	7846404	.	A	C	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=64;GPV=1;SOMATIC;SPV=0.29514;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:15,18,2,0:5.71%:33	0/0:0:29:15,14,0,0:0%:29
+chr17	7847206	.	A	C	.	processSomatic;SB1;RLD25;DETP20	DP=113;GPV=1;SOMATIC;SPV=0.070686;SS=2;SSC=11	GT:AD:DP:DP4:FREQ:RD	0/1:4:59:31,24,4,0:6.78%:55	0/0:0:54:37,17,0,0:0%:54
+chr17	7847717	.	T	G	.	processSomatic;SB1;MVC4;MVF5;DETP20	DP=75;GPV=1;SOMATIC;SPV=0.26703;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:6,31,0,2:5.13%:37	0/0:0:36:2,34,0,0:0%:36
+chr17	7847728	.	A	C	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;RLD25	DP=80;GPV=1;SOMATIC;SPV=0.22247;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:4,32,2,0:5.26%:36	0/0:0:42:5,37,0,0:0%:42
+chr17	7890679	.	C	A	.	processSomatic;SB1;MMQSD50	DP=69;GPV=1;SOMATIC;SPV=0.31586;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:39:26,11,0,2:5.13%:37	0/0:0:30:18,12,0,0:0%:30
+chr17	7897069	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=59;GPV=1;SOMATIC;SPV=0.28989;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:26,4,2,0:6.25%:30	0/0:0:27:24,3,0,0:0%:27
+chr17	7897071	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=60;GPV=1;SOMATIC;SPV=0.13136;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:3:31:24,4,3,0:9.68%:28	0/0:0:29:26,3,0,0:0%:29
+chr17	7897073	.	G	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=58;GPV=1;SOMATIC;SPV=0.26316;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:24,4,2,0:6.67%:28	0/0:0:28:26,2,0,0:0%:28
+chr17	7897075	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=63;GPV=1;SOMATIC;SPV=0.27035;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:33:27,4,2,0:6.06%:31	0/0:0:30:27,3,0,0:0%:30
+chr17	7897076	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=61;GPV=1;SOMATIC;SPV=0.27104;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:32:26,4,2,0:6.25%:30	0/0:0:29:26,3,0,0:0%:29
+chr17	7901054	.	T	G	.	processSomatic;SB1;MVC4;MVF5	DP=69;GPV=1;SOMATIC;SPV=0.25362;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:20,13,2,0:5.71%:33	0/0:0:34:14,20,0,0:0%:34
+chr17	7902806	.	C	T	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;DETP20	DP=70;GPV=1;SOMATIC;SPV=0.27578;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:23,12,0,2:5.41%:35	0/0:0:33:28,5,0,0:0%:33
+chr17	7925637	.	G	T	.	processSomatic;MVC4;MMQSD50;DETP20	DP=42;GPV=1;SOMATIC;SPV=0.15796;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:17:14,1,1,1:11.76%:15	0/0:0:25:23,2,0,0:0%:25
+chr17	7925909	.	T	A	.	processSomatic;SB1;MVC4;MMQSD50;RLD25;DETP20	DP=60;GPV=1;SOMATIC;SPV=0.24576;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:30:13,15,2,0:6.67%:28	0/0:0:30:15,15,0,0:0%:30
+chr17	7929105	.	G	T	.	processSomatic;MVC4	DP=77;GPV=1;SOMATIC;SPV=0.24026;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:33,3,2,0:5.26%:36	0/0:0:39:35,4,0,0:0%:39
+chr17	7933112	.	C	A	.	processSomatic	DP=111;GPV=1;SOMATIC;SPV=0.10561;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:3:53:32,18,2,1:5.66%:50	0/0:0:58:46,12,0,0:0%:58
+chr17	7933400	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=63;GPV=1;SOMATIC;SPV=0.39939;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:13,25,0,2:5%:38	0/0:0:23:9,14,0,0:0%:23
+chr17	7933412	.	G	A	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=46;GPV=1;SOMATIC;SPV=0.39227;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:8,19,0,2:6.9%:27	0/0:0:17:8,9,0,0:0%:17
+chr17	7945908	.	C	A	.	processSomatic;MVC4;MVF5	DP=88;GPV=1;SOMATIC;SPV=0.18365;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:21,15,2,0:5.26%:36	0/0:0:50:33,17,0,0:0%:50
+chr17	7946055	.	C	A	.	processSomatic;SB1;MVC4;MMQSD50	DP=33;GPV=1;SOMATIC;SPV=0.28977;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:18:7,9,1,1:11.11%:16	0/0:0:15:4,11,0,0:0%:15
+chr17	8015645	.	C	T	.	processSomatic;MVC4;MMQSD50	DP=40;GPV=1;SOMATIC;SPV=0.24359;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:20:11,7,1,1:10%:18	0/0:0:20:9,11,0,0:0%:20
+chr17	8042526	.	C	A	.	processSomatic;MVC4	DP=68;GPV=1;SOMATIC;SPV=0.3086;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:38:19,17,2,0:5.26%:36	0/0:0:30:16,14,0,0:0%:30
+chr17	8044818	.	A	C	.	processSomatic;SB1;MMQSD50;DETP20;MMQS100	DP=91;GPV=1;SOMATIC;SPV=0.1168;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:3:45:22,20,3,0:6.67%:42	0/0:0:46:29,17,0,0:0%:46
+chr17	8048294	.	G	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=53;GPV=1;SOMATIC;SPV=0.29463;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:29:26,1,2,0:6.9%:27	0/0:0:24:23,1,0,0:0%:24
+chr17	8048322	.	G	A	.	processSomatic;MVC4;MMQSD50;MMQS100	DP=67;GPV=1;SOMATIC;SPV=0.25373;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:34:30,2,1,1:5.88%:32	0/0:0:33:30,3,0,0:0%:33
+chr17	8072702	.	C	T	.	processSomatic;SB1;MVC4;MMQSD50;MMQS100	DP=59;GPV=1;SOMATIC;SPV=0.16131;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:24:21,1,2,0:8.33%:22	0/0:0:35:28,7,0,0:0%:35
+chr17	8076616	.	G	T	.	processSomatic;MVC4	DP=64;GPV=1;SOMATIC;SPV=0.17411;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:20,5,2,0:7.41%:25	0/0:0:37:35,2,0,0:0%:37
+chr17	8076929	.	T	A	.	processSomatic;SB1;MVC4	DP=49;GPV=1;SOMATIC;SPV=0.19643;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:22:18,2,2,0:9.09%:20	0/0:0:27:24,3,0,0:0%:27
+chr17	8077233	.	G	T	.	processSomatic;MVC4;MVF5	DP=68;GPV=1;SOMATIC;SPV=0.26119;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:15,18,1,1:5.71%:33	0/0:0:33:16,17,0,0:0%:33
+chr17	8111306	.	G	T	.	processSomatic;MVC4;MVF5	DP=63;GPV=1;SOMATIC;SPV=0.34101;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:37:33,2,1,1:5.41%:35	0/0:0:26:22,4,0,0:0%:26
+chr17	8114912	.	C	T	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=60;GPV=1;SOMATIC;SPV=0.19831;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:19,6,2,0:7.41%:25	0/0:0:33:29,4,0,0:0%:33
+chr17	8141732	.	G	T	.	processSomatic;SB1;MVC4;MVF5	DP=61;GPV=1;SOMATIC;SPV=0.32514;SS=2;SSC=4	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:31,2,2,0:5.71%:33	0/0:0:26:24,2,0,0:0%:26
+chr17	8160889	.	G	T	.	processSomatic;MVC4	DP=67;GPV=1;SOMATIC;SPV=0.17096;SS=2;SSC=7	GT:AD:DP:DP4:FREQ:RD	0/1:2:28:14,12,1,1:7.14%:26	0/0:0:39:19,20,0,0:0%:39
+chr17	8160924	.	G	T	.	processSomatic;MVC4	DP=53;GPV=1;SOMATIC;SPV=0.15239;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:21:5,14,2,0:9.52%:19	0/0:0:32:9,23,0,0:0%:32
+chr17	8233085	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;DETP20;MMQS100	DP=74;GPV=1;SOMATIC;SPV=0.28878;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:15,23,0,2:5%:38	0/0:0:34:19,15,0,0:0%:34
+chr17	8233098	.	C	A	.	processSomatic;SB1;MVC4;MVF5;MMQSD50;MMQS100	DP=62;GPV=1;SOMATIC;SPV=0.31465;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:35:11,22,0,2:5.71%:33	0/0:0:27:12,15,0,0:0%:27
+chr17	8248094	.	G	T	.	processSomatic	DP=54;GPV=1;SOMATIC;SPV=0.44025;SS=2;SSC=3	GT:AD:DP:DP4:FREQ:RD	0/1:2:36:26,8,2,0:5.56%:34	0/0:0:18:13,5,0,0:0%:18
+chr17	8255451	.	C	A	.	processSomatic;SB1;MVC4	DP=58;GPV=1;SOMATIC;SPV=0.21234;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:24,1,2,0:7.41%:25	0/0:0:31:29,2,0,0:0%:31
+chr17	8265137	.	C	A	.	processSomatic;SB1;MVC4;MVF5	DP=88;GPV=1;SOMATIC;SPV=0.20376;SS=2;SSC=6	GT:AD:DP:DP4:FREQ:RD	0/1:2:40:17,21,0,2:5%:38	0/0:0:48:28,20,0,0:0%:48
+chr17	8312090	.	T	C	.	processSomatic;SB1;MVC4;MVF5;RLD25;DETP20	DP=98;GPV=1;SOMATIC;SPV=0.10661;SS=2;SSC=9	GT:AD:DP:DP4:FREQ:RD	0/1:3:47:16,28,3,0:6.38%:44	0/0:0:51:31,20,0,0:0%:51
+chr17	8345054	.	C	G	.	PASS	DP=74;GPV=1;SOMATIC;SPV=6.3719e-22;SS=2;SSC=211	GT:AD:DP:DP4:FREQ:RD	1/1:39:39:0,0,18,21:100%:0	0/0:0:35:11,24,0,0:0%:35
+chr17	8345289	.	A	T	.	processSomatic;SB1;MVC4;MMQSD50	DP=44;GPV=1;SOMATIC;SPV=0.12685;SS=2;SSC=8	GT:AD:DP:DP4:FREQ:RD	0/1:2:16:13,1,0,2:12.5%:14	0/0:0:28:27,1,0,0:0%:28
+chr17	8444284	.	G	T	.	processSomatic;PB10;SB1;MVC4;MVF5;MMQSD50	DP=59;GPV=1;SOMATIC;SPV=0.27177;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:31:25,4,2,0:6.45%:29	0/0:0:28:25,3,0,0:0%:28
+chr17	8446690	.	T	G	.	processSomatic;SB1;MVC4;MMQSD50;RLD25	DP=52;GPV=1;SOMATIC;SPV=0.26471;SS=2;SSC=5	GT:AD:DP:DP4:FREQ:RD	0/1:2:27:23,2,2,0:7.41%:25	0/0:0:25:20,5,0,0:0%:25

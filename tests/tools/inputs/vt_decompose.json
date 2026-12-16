@@ -1,0 +1,4 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/strelka_filtered.vcf.gz",
+  "vcf_tbi": "${TEST_INPUTS}/vcf/strelka_filtered.vcf.gz.tbi"
+}

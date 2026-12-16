@@ -1,0 +1,5 @@
+{
+  "optitype_file": "${TEST_INPUTS}/hla/optitype_tumor_result.tsv",
+  "phlat_file": "${TEST_INPUTS}/hla/phlat_tumor_HLA.sum",
+  "hlahd_file": "${TEST_INPUTS}/hla/hlahd_synthetic_final.result.txt"
+}

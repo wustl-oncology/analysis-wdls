@@ -1,0 +1,8 @@
+{
+  "hla_alleles": [
+    "HLA-A*02:01",
+    "HLA-B*07:02",
+    "HLA-C*07:02"
+  ],
+  "hla_source_mode": "consensus"
+}

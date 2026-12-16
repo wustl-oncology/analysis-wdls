@@ -1,0 +1,6 @@
+{
+  "input_vcf": "${TEST_INPUTS}/sv/cnvnator_like.vcf.gz",
+  "vcf_source": "cnvnator",
+  "deletion_depth": 0.75,
+  "duplication_depth": 1.25
+}

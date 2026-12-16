@@ -1,0 +1,7 @@
+{
+  "input_vcf": "${TEST_INPUTS}/sv/smoove_like.vcf.gz",
+  "vcf_source": "smoove",
+  "abundance_percentage": 0.1,
+  "paired_count": 2,
+  "split_count": 2
+}

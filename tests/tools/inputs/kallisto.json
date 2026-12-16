@@ -1,0 +1,10 @@
+{
+  "fastqs": [
+    [
+      "${TEST_INPUTS}/rna/rna_R1.fastq.gz",
+      "${TEST_INPUTS}/rna/rna_R2.fastq.gz"
+    ]
+  ],
+  "kallisto_index": "${TEST_INPUTS}/annotation/kallisto_mini.idx",
+  "strand": "unstranded"
+}

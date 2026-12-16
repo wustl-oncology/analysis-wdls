@@ -1,0 +1,20 @@
+{
+  "fastq1": "${TEST_INPUTS}/rna/rna_R1.fastq.gz",
+  "fastq2": "${TEST_INPUTS}/rna/rna_R2.fastq.gz",
+  "read_group_id": "rna",
+  "read_group_fields": [
+    "SM:rna",
+    "PL:Illumina",
+    "LB:rna"
+  ],
+  "strand": "unstranded",
+  "reference_index": "${TEST_INPUTS}/ref/hisat2/mini",
+  "reference_index_1ht2": "${TEST_INPUTS}/ref/hisat2/mini.1.ht2",
+  "reference_index_2ht2": "${TEST_INPUTS}/ref/hisat2/mini.2.ht2",
+  "reference_index_3ht2": "${TEST_INPUTS}/ref/hisat2/mini.3.ht2",
+  "reference_index_4ht2": "${TEST_INPUTS}/ref/hisat2/mini.4.ht2",
+  "reference_index_5ht2": "${TEST_INPUTS}/ref/hisat2/mini.5.ht2",
+  "reference_index_6ht2": "${TEST_INPUTS}/ref/hisat2/mini.6.ht2",
+  "reference_index_7ht2": "${TEST_INPUTS}/ref/hisat2/mini.7.ht2",
+  "reference_index_8ht2": "${TEST_INPUTS}/ref/hisat2/mini.8.ht2"
+}

@@ -1,0 +1,6 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+  "vcf_tbi": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz.tbi",
+  "validated_variants": "${TEST_INPUTS}/known/docm.vcf.gz",
+  "validated_variants_tbi": "${TEST_INPUTS}/known/docm.vcf.gz.tbi"
+}

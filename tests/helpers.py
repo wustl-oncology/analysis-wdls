@@ -1,0 +1,177 @@
+"""Assertion helpers shared by the tool tests."""
+
+import gzip
+import shutil
+import subprocess
+from pathlib import Path
+
+from run_task import REPO
+
+
+def open_text(path):
+    path = str(path)
+    with open(path, "rb") as fh:
+        magic = fh.read(2)
+    if magic == b"\x1f\x8b":
+        return gzip.open(path, "rt", errors="replace")
+    return open(path, "rt", errors="replace")
+
+
+def assert_nonempty(path):
+    p = Path(path)
+    assert p.exists(), f"missing output {p}"
+    assert p.stat().st_size > 0, f"empty output {p}"
+
+
+def vcf_header_and_records(path):
+    header, records = [], []
+    with open_text(path) as fh:
+        for line in fh:
+            if line.startswith("#"):
+                header.append(line.rstrip("\n"))
+            elif line.strip():
+                records.append(line.rstrip("\n").split("\t"))
+    return header, records
+
+
+def assert_vcf(path, min_records=0):
+    """Check that path is a well-formed VCF: ##fileformat, #CHROM line, 8+ columns."""
+    assert_nonempty(path)
+    header, records = vcf_header_and_records(path)
+    assert header and header[0].startswith("##fileformat=VCF"), f"{path}: no ##fileformat line"
+    assert any(h.startswith("#CHROM") for h in header), f"{path}: no #CHROM line"
+    for rec in records[:50]:
+        assert len(rec) >= 8, f"{path}: short record {rec[:3]}"
+    assert len(records) >= min_records, f"{path}: {len(records)} records < {min_records}"
+    return header, records
+
+
+def count_vcf_records(path):
+    return len(vcf_header_and_records(path)[1])
+
+
+def vcf_samples(path):
+    header, _ = vcf_header_and_records(path)
+    chrom = [h for h in header if h.startswith("#CHROM")][0].split("\t")
+    return chrom[9:]
+
+
+def assert_bam(path, tools=None):
+    """Check BAM/CRAM magic and, when samtools is on hand, quickcheck it."""
+    assert_nonempty(path)
+    with open(path, "rb") as fh:
+        magic = fh.read(4)
+    assert magic in (b"\x1f\x8b\x08\x04", b"CRAM"), f"{path}: not BAM/CRAM (magic {magic!r})"
+    samtools = _host_tool("samtools", tools)
+    if samtools and magic != b"CRAM":
+        res = subprocess.run([samtools, "quickcheck", str(path)], capture_output=True)
+        assert res.returncode == 0, f"{path}: samtools quickcheck failed"
+
+
+def bam_read_count(path, tools=None):
+    samtools = _host_tool("samtools", tools)
+    if not samtools:
+        return None
+    res = subprocess.run([samtools, "view", "-c", str(path)], capture_output=True, text=True)
+    return int(res.stdout.strip()) if res.returncode == 0 else None
+
+
+def _host_tool(name, tools=None):
+    if tools and (Path(tools) / name).exists():
+        return str(Path(tools) / name)
+    local = REPO / "tmp" / "conda_hisat2" / "bin" / name
+    if local.exists():
+        return str(local)
+    return shutil.which(name)
+
+
+def assert_tsv_columns(path, required, sep="\t", comment=None):
+    """Check that the first non-comment line has all the `required` column names."""
+    assert_nonempty(path)
+    with open_text(path) as fh:
+        for line in fh:
+            if comment and line.startswith(comment):
+                continue
+            cols = line.rstrip("\n").split(sep)
+            break
+        else:
+            raise AssertionError(f"{path}: no header line")
+    missing = [c for c in required if c not in cols]
+    assert not missing, f"{path}: missing columns {missing}; have {cols[:20]}"
+    return cols
+
+
+def assert_gzip(path):
+    assert_nonempty(path)
+    with open(path, "rb") as fh:
+        assert fh.read(2) == b"\x1f\x8b", f"{path}: not gzip"
+
+
+# ---------------------------------------------------------------- running and marking
+
+def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_files=False, **overrides):
+    """Run `task` from definitions/tools/<tool>.wdl with tests/tools/inputs/<tool>.json.
+
+    Keyword overrides replace template keys; an override of None drops the key.
+    copy_input_files=True copies inputs into the container instead of bind-mounting
+    them, for tasks that `mv` an input file (allowed by Cromwell, refused by a mount).
+    """
+    from run_task import load_inputs, run_task
+    return run_task(tool, task, load_inputs(tool, **overrides), name=name or tool,
+                    workflow=workflow, timeout=timeout, copy_input_files=copy_input_files)
+
+
+def known_bug(reason):
+    """xfail(strict=True) for a bug found by reading the WDLs. A fix flips it to XPASS, which fails."""
+    import pytest
+    return pytest.mark.xfail(strict=True, reason=f"KNOWN BUG: {reason}")
+
+
+def new_bug(reason):
+    """xfail(strict=False) for a WDL bug found while writing these tests."""
+    import pytest
+    return pytest.mark.xfail(strict=False, reason=f"NEW BUG: {reason}")
+
+
+def missing_input(what):
+    """Skip because the test_inputs bundle can't satisfy this tool."""
+    import pytest
+    pytest.skip(f"missing input: {what}")
+
+
+def first_lines(path, n=5):
+    with open_text(path) as fh:
+        return [next(fh, "").rstrip("\n") for _ in range(n)]
+
+
+def line_count(path):
+    with open_text(path) as fh:
+        return sum(1 for _ in fh)
+
+
+def vcf_positions(path):
+    return [(r[0], int(r[1])) for r in vcf_header_and_records(path)[1]]
+
+
+def host_samtools(*args, tools=None):
+    """Run host samtools and return stdout; skip the assertion step if it isn't installed."""
+    import pytest
+    exe = _host_tool("samtools", tools)
+    if not exe:
+        pytest.skip("host samtools not available for the assertion")
+    res = subprocess.run([exe, *map(str, args)], capture_output=True, text=True, check=True)
+    return res.stdout
+
+
+def info_field(record, key):
+    """Return INFO value for key from a split VCF record (True for flags, None if absent)."""
+    for item in record[7].split(";"):
+        k, _, v = item.partition("=")
+        if k == key:
+            return v if _ else True
+    return None
+
+
+TUMOR_SAMPLE = "H_NJ-HCC1395-HCC1395"
+NORMAL_SAMPLE = "H_NJ-HCC1395-HCC1395_BL"
+TP53_INTERVAL = "chr17:7661778-7687538"

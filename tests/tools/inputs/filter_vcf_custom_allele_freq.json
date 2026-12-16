@@ -1,0 +1,5 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/annotated_filtered.vcf.gz",
+  "field_name": "gnomAD_AF",
+  "maximum_population_allele_frequency": 0.001
+}

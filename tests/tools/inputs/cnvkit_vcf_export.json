@@ -1,0 +1,6 @@
+{
+  "cns_file": "${TEST_INPUTS}/cnvkit/tumor.bam.cns",
+  "cnr_file": "${TEST_INPUTS}/cnvkit/tumor.bam.cnr",
+  "output_name": "cnvkit.vcf",
+  "male_reference": false
+}

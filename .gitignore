@@ -3,3 +3,9 @@
 zips/*
 ._*
 *.swp
+
+# test data (built by tests/data/build_stage_*.sh)
+test_inputs/
+tmp/
+.pytest_cache/
+__pycache__/

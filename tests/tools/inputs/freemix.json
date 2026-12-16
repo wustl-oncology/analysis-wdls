@@ -1,0 +1,3 @@
+{
+  "verify_bam_id_metrics": "${FIXTURES}/verify_bam_id.selfSM"
+}

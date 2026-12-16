@@ -1,0 +1,27 @@
+##fileformat=VCFv4.2
+##source=smoove_synthetic_fixture
+##contig=<ID=chr17,length=8500000,assembly=GRCh38>
+##ALT=<ID=DEL,Description="Deletion">
+##ALT=<ID=DUP,Description="Duplication">
+##ALT=<ID=INV,Description="Inversion">
+##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type of structural variant">
+##INFO=<ID=END,Number=1,Type=Integer,Description="End position">
+##INFO=<ID=SVLEN,Number=.,Type=Integer,Description="SV length">
+##INFO=<ID=CIPOS,Number=2,Type=Integer,Description="CI around POS">
+##INFO=<ID=CIEND,Number=2,Type=Integer,Description="CI around END">
+##INFO=<ID=IMPRECISE,Number=0,Type=Flag,Description="Imprecise">
+##INFO=<ID=SU,Number=1,Type=Integer,Description="Supporting reads">
+##INFO=<ID=PE,Number=1,Type=Integer,Description="Paired-end support">
+##INFO=<ID=SR,Number=1,Type=Integer,Description="Split-read support">
+##INFO=<ID=AS,Number=1,Type=Integer,Description="Alt split">
+##INFO=<ID=AP,Number=1,Type=Integer,Description="Alt paired">
+##INFO=<ID=RS,Number=1,Type=Integer,Description="Ref split">
+##INFO=<ID=RP,Number=1,Type=Integer,Description="Ref paired">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	H_NJ-HCC1395-HCC1395_BL
+chr17	1200000	smoove_1	N	<DEL>	100	.	SVTYPE=DEL;END=1202500;SVLEN=-2500;CIPOS=-10,10;CIEND=-10,10;SU=14;PE=8;SR=6;AS=6;AP=8;RS=10;RP=12	GT	0/1
+chr17	2450000	smoove_2	N	<DUP>	100	.	SVTYPE=DUP;END=2465000;SVLEN=15000;CIPOS=-10,10;CIEND=-10,10;SU=3;PE=2;SR=1;AS=1;AP=2;RS=10;RP=12	GT	0/1
+chr17	3800000	smoove_3	N	<DEL>	100	.	SVTYPE=DEL;END=3800600;SVLEN=-600;CIPOS=-10,10;CIEND=-10,10;SU=14;PE=8;SR=6;AS=6;AP=8;RS=10;RP=12	GT	0/1
+chr17	5100000	smoove_4	N	<INV>	100	.	SVTYPE=INV;END=5140000;SVLEN=40000;CIPOS=-10,10;CIEND=-10,10;SU=3;PE=2;SR=1;AS=1;AP=2;RS=10;RP=12	GT	0/1
+chr17	6300000	smoove_5	N	<DUP>	100	.	SVTYPE=DUP;END=6420000;SVLEN=120000;CIPOS=-10,10;CIEND=-10,10;SU=14;PE=8;SR=6;AS=6;AP=8;RS=10;RP=12	GT	0/1
+chr17	7700000	smoove_6	N	<DEL>	100	.	SVTYPE=DEL;END=7708000;SVLEN=-8000;CIPOS=-10,10;CIEND=-10,10;SU=3;PE=2;SR=1;AS=1;AP=2;RS=10;RP=12	GT	0/1

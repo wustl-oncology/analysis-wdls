@@ -1,0 +1,6 @@
+{
+  "bam": "${TEST_INPUTS}/rna/rna.bam",
+  "refFlat": "${TEST_INPUTS}/annotation/refFlat.txt",
+  "ribosomal_intervals": "${TEST_INPUTS}/annotation/ribo.interval_list",
+  "strand": "unstranded"
+}

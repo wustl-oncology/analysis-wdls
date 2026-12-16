@@ -1,0 +1,11 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "bam": "${TEST_INPUTS}/bam/tumor_small.bam",
+  "bam_bai": "${TEST_INPUTS}/bam/tumor_small.bam.bai",
+  "metric_accumulation_level": "ALL_READS",
+  "bait_intervals": "${TEST_INPUTS}/intervals/baits.interval_list",
+  "target_intervals": "${TEST_INPUTS}/intervals/targets.interval_list",
+  "output_prefix": "roi"
+}

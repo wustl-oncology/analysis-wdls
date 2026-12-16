@@ -1,0 +1,10 @@
+{
+  "vcfs": [
+    "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+    "${TEST_INPUTS}/vcf/strelka_filtered.vcf.gz"
+  ],
+  "vcf_tbis": [
+    "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz.tbi",
+    "${TEST_INPUTS}/vcf/strelka_filtered.vcf.gz.tbi"
+  ]
+}

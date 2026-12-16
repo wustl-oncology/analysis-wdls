@@ -1,0 +1,7 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/annotated_filtered.vcf.gz",
+  "bam_readcount_tsv": "${TEST_INPUTS}/readcount/H_NJ-HCC1395-HCC1395_bam_readcount_snv.tsv",
+  "data_type": "DNA",
+  "sample_name": "H_NJ-HCC1395-HCC1395",
+  "variant_type": "snv"
+}

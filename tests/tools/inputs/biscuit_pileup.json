@@ -1,0 +1,4 @@
+{
+  "reference": "${TEST_INPUTS}/ref/biscuit/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/biscuit/mini.fa.fai"
+}

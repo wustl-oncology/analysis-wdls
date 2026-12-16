@@ -1,0 +1,5 @@
+{
+  "files": [
+    "${TEST_INPUTS}/rna/rna_R1.fastq.gz"
+  ]
+}

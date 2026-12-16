@@ -1,0 +1,6 @@
+{
+  "region_pindel_outs": [
+    "${FIXTURES}/pindel_region_a.out",
+    "${FIXTURES}/pindel_region_b.out"
+  ]
+}

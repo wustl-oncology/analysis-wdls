@@ -1,0 +1,17 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "bam": "${TEST_INPUTS}/bam/tumor_small.bam",
+  "bai": "${TEST_INPUTS}/bam/tumor_small.bam.bai",
+  "emit_reference_confidence": "GVCF",
+  "gvcf_gq_bands": [
+    "10",
+    "20",
+    "30"
+  ],
+  "intervals": [
+    "chr17:7661778-7687538"
+  ],
+  "output_file_name": "test.g.vcf.gz"
+}

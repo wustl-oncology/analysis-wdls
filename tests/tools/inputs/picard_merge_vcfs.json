@@ -1,0 +1,8 @@
+{
+  "vcfs": [
+    "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+    "${TEST_INPUTS}/vcf/varscan_filtered.vcf.gz"
+  ],
+  "merged_vcf_basename": "merged",
+  "sequence_dictionary": "${TEST_INPUTS}/ref/mini.dict"
+}

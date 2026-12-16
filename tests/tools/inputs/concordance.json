@@ -1,0 +1,14 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "bams": [
+    "${TEST_INPUTS}/bam/tumor_small.bam",
+    "${TEST_INPUTS}/bam/normal.bam"
+  ],
+  "bais": [
+    "${TEST_INPUTS}/bam/tumor_small.bam.bai",
+    "${TEST_INPUTS}/bam/normal.bam.bai"
+  ],
+  "vcf": "${TEST_INPUTS}/known/gnomad_common_snps.vcf"
+}

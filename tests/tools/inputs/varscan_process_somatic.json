@@ -1,0 +1,4 @@
+{
+  "variants": "${FIXTURES}/varscan_snvs.vcf",
+  "max_normal_freq": 0.05
+}

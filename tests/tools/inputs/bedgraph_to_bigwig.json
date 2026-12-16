@@ -1,0 +1,6 @@
+{
+  "methylation_bedgraph": [
+    "${FIXTURES}/methylation.bedgraph"
+  ],
+  "reference_sizes": "${TEST_INPUTS}/ref/mini.sizes"
+}

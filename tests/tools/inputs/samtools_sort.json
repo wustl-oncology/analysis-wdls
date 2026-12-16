@@ -1,0 +1,4 @@
+{
+  "input_bam": "${TEST_INPUTS}/bam/tumor_small.namesorted.bam",
+  "output_filename": "sorted.bam"
+}

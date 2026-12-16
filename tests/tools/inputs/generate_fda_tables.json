@@ -1,0 +1,6 @@
+{
+  "fastqc_zips": [],
+  "md5sum_file": "${FIXTURES}/md5sums.txt",
+  "table_file_name": "table1.csv",
+  "table_num": "table1"
+}

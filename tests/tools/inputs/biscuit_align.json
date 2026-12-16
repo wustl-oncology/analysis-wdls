@@ -1,0 +1,6 @@
+{
+  "reference_index": "${TEST_INPUTS}/ref/biscuit/mini.fa",
+  "fastq1": "${TEST_INPUTS}/bisulfite/bs_R1.fastq.gz",
+  "fastq2": "${TEST_INPUTS}/bisulfite/bs_R2.fastq.gz",
+  "read_group_id": "@RG\\tID:bs\\tSM:bs"
+}

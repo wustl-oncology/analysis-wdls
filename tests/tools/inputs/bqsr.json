@@ -1,0 +1,18 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "bam": "${TEST_INPUTS}/bam/tumor_small.bam",
+  "bam_bai": "${TEST_INPUTS}/bam/tumor_small.bam.bai",
+  "known_sites": [
+    "${TEST_INPUTS}/known/dbsnp.vcf.gz",
+    "${TEST_INPUTS}/known/mills.vcf.gz",
+    "${TEST_INPUTS}/known/known_indels.vcf.gz"
+  ],
+  "known_sites_tbi": [
+    "${TEST_INPUTS}/known/dbsnp.vcf.gz.tbi",
+    "${TEST_INPUTS}/known/mills.vcf.gz.tbi",
+    "${TEST_INPUTS}/known/known_indels.vcf.gz.tbi"
+  ],
+  "output_name": "final"
+}

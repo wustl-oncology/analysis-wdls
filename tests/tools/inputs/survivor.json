@@ -1,0 +1,13 @@
+{
+  "vcfs": [
+    "${FIXTURES}/smoove_like.vcf",
+    "${FIXTURES}/cnvnator_like.vcf"
+  ],
+  "estimate_sv_distance": false,
+  "max_distance_to_merge": 1000,
+  "minimum_sv_calls": 1,
+  "minimum_sv_size": 50,
+  "same_strand": false,
+  "same_type": true,
+  "cohort_name": "SURVIVOR-sv-merged.vcf"
+}

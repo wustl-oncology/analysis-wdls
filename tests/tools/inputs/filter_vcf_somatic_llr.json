@@ -1,0 +1,8 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/mutect_full.vcf.gz",
+  "tumor_sample_name": "H_NJ-HCC1395-HCC1395",
+  "normal_sample_name": "H_NJ-HCC1395-HCC1395_BL",
+  "threshold": 5,
+  "tumor_purity": 1.0,
+  "normal_contamination_rate": 0.0
+}

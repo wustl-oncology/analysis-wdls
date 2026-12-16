@@ -1,0 +1,5 @@
+{
+  "input_vcf": "${TEST_INPUTS}/sv/smoove_like.vcf.gz",
+  "size_method": "min_len",
+  "sv_size": 50
+}

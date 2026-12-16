@@ -1,0 +1,9 @@
+{
+  "bam": "${TEST_INPUTS}/bam/tumor_small.bam",
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "sample_name": "H_NJ-HCC1395-HCC1395",
+  "chromosomes": [
+    "chr17"
+  ]
+}

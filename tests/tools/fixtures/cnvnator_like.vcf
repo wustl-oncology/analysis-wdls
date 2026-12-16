@@ -1,0 +1,22 @@
+##fileformat=VCFv4.2
+##source=CNVnator_synthetic_fixture
+##contig=<ID=chr17,length=8500000,assembly=GRCh38>
+##ALT=<ID=DEL,Description="Deletion">
+##ALT=<ID=DUP,Description="Duplication">
+##ALT=<ID=INV,Description="Inversion">
+##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type of structural variant">
+##INFO=<ID=END,Number=1,Type=Integer,Description="End position">
+##INFO=<ID=SVLEN,Number=.,Type=Integer,Description="SV length">
+##INFO=<ID=CIPOS,Number=2,Type=Integer,Description="CI around POS">
+##INFO=<ID=CIEND,Number=2,Type=Integer,Description="CI around END">
+##INFO=<ID=IMPRECISE,Number=0,Type=Flag,Description="Imprecise">
+##INFO=<ID=natorRD,Number=1,Type=Float,Description="Normalized RD">
+##INFO=<ID=natorP1,Number=1,Type=Float,Description="e-val by t-test">
+##INFO=<ID=natorQ0,Number=1,Type=Float,Description="Fraction of q0 reads">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	H_NJ-HCC1395-HCC1395_BL
+chr17	1200000	CNVnator_del_1	N	<DEL>	.	PASS	SVTYPE=DEL;END=1202500;SVLEN=-2500;IMPRECISE;natorRD=0.45;natorP1=1e-6;natorQ0=0.01	GT	0/1
+chr17	2450000	CNVnator_dup_2	N	<DUP>	.	PASS	SVTYPE=DUP;END=2465000;SVLEN=15000;IMPRECISE;natorRD=1.6;natorP1=1e-6;natorQ0=0.01	GT	1/1
+chr17	3800000	CNVnator_del_3	N	<DEL>	.	PASS	SVTYPE=DEL;END=3800600;SVLEN=-600;IMPRECISE;natorRD=0.9;natorP1=1e-6;natorQ0=0.01	GT	0/1
+chr17	6300000	CNVnator_dup_4	N	<DUP>	.	PASS	SVTYPE=DUP;END=6420000;SVLEN=120000;IMPRECISE;natorRD=1.6;natorP1=1e-6;natorQ0=0.01	GT	1/1
+chr17	7700000	CNVnator_del_5	N	<DEL>	.	PASS	SVTYPE=DEL;END=7708000;SVLEN=-8000;IMPRECISE;natorRD=0.45;natorP1=1e-6;natorQ0=0.01	GT	0/1

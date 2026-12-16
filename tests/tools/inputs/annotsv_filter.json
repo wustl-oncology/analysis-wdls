@@ -1,0 +1,4 @@
+{
+  "annotsv_tsv": "${FIXTURES}/annotsv_small.tsv",
+  "filtering_frequency": 0.05
+}

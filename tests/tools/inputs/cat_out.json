@@ -1,0 +1,6 @@
+{
+  "pindel_outs": [
+    "${TEST_INPUTS}/text/lines_a.txt",
+    "${TEST_INPUTS}/text/lines_b.txt"
+  ]
+}
