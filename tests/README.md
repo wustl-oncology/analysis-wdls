@@ -21,7 +21,7 @@ conda create -y -p tmp/conda_miniwdl -c conda-forge -c bioconda \
 export PATH=$PWD/tmp/conda_miniwdl/bin:$PATH
 ```
 
-### 2. Test data (`test_inputs/`, ~475 MB, not in git)
+### 2. Test data (`test_inputs/`, ~460 MB, not in git)
 
 `test_inputs/` is gitignored, so a fresh clone doesn't have it. Copy it in from a machine that
 already has it, then verify it:
@@ -147,3 +147,7 @@ Every task's memory request is clamped to 3 GB, but some commands hardcode a lar
 such as `-Xmx16g` in sort_vcf, `-Xmx8g` in the GATK3 tools and `-Xmx38g` in
 picard_merge_vcfs. On a small Docker VM, the JVM may refuse to start or be OOM-killed. That
 is a limit of the test machine, not a WDL bug.
+
+Manta's `mergeLocusGraph` step reserves 4 GB inside the container. On a Docker VM with less
+than about 5 GB (Docker Desktop's default is 4 GB), `test_manta_somatic` fails with "Task
+memory requirement exceeds full available resources".

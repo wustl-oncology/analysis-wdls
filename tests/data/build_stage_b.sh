@@ -10,7 +10,7 @@
 #   4. bisulfite: simulated directional reads (simulate_bisulfite.py)
 #   5. HLA fixtures: OptiType/PHLAT results from tmp/hla_typing, a synthetic HLA-HD file
 #   6. SV fixtures: hand-crafted smoove/CNVnator-style VCFs and a blocklist BEDPE
-#   7. small text fixtures
+#   7. small text fixtures; 7b. header fix-ups; 7c. reduced inputs for slow tools
 #   8. manifest.json
 set -euo pipefail
 
@@ -123,11 +123,19 @@ if [[ -s $RNA_SRC ]] && need "$OUT/rna/rna.bam.bai"; then
   "$SAMTOOLS" index "$OUT/rna/rna.bam"
   rm -f "$OUT/rna/rna.raw.bam"
 fi
-if [[ -s $OUT/rna/rna.bam ]] && need "$OUT/rna/rna_R2.fastq.gz"; then
-  log "rna fastq"
+# Only the first RNA_SMALL_PAIRS pairs are kept (collate output is in name-hash order, so this
+# is a spread-out sample, not one locus). 50k pairs is plenty for kallisto, HISAT2, the
+# strandedness check and FASTQ QC; the full ~195k pairs made every RNA test ~4x slower.
+RNA_SMALL_PAIRS=${RNA_SMALL_PAIRS:-50000}
+if [[ -s $OUT/rna/rna.bam ]] && need "$OUT/rna/rna_small_R2.fastq.gz"; then
+  log "rna fastq (first $RNA_SMALL_PAIRS pairs)"
   "$SAMTOOLS" collate -u -O "$OUT/rna/rna.bam" "$OUT/rna/collate_tmp" \
-    | "$SAMTOOLS" fastq -n -1 "$OUT/rna/rna_R1.fastq.gz" -2 "$OUT/rna/rna_R2.fastq.gz" \
+    | "$SAMTOOLS" fastq -n -1 "$OUT/rna/full_R1.fastq" -2 "$OUT/rna/full_R2.fastq" \
         -0 /dev/null -s /dev/null -
+  for r in 1 2; do
+    head -n $((4 * RNA_SMALL_PAIRS)) "$OUT/rna/full_R$r.fastq" | gzip -c > "$OUT/rna/rna_small_R$r.fastq.gz"
+  done
+  rm -f "$OUT/rna/full_R1.fastq" "$OUT/rna/full_R2.fastq"
 fi
 
 # ---------------------------------------------------------------- 4. bisulfite (simulated)
@@ -190,6 +198,36 @@ if [ -s "$G" ] && ! head -1 "$G" | grep -q '^##fileformat'; then
     printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n'
     grep -v '^#' "$G"
   } > "$G.tmp" && mv "$G.tmp" "$G"
+fi
+
+# ---------------------------------------------------------------- 7c. reduced inputs for slow tools
+# Smaller or region-restricted inputs so the slowest tests stay fast without losing what they check.
+TABIX=${TABIX:-$(dirname "$SAMTOOLS")/tabix}
+BGZIP=${BGZIP:-$(dirname "$SAMTOOLS")/bgzip}
+
+# strelka / manta --callRegions: ~550 kb around TP53 (chr17:7,661,778-7,687,538), so the
+# TP53 hotspot that test_strelka asserts on is inside.
+if need "$OUT/intervals/call_regions.bed.gz.tbi"; then
+  log "call_regions bed"
+  printf 'chr17\t7400000\t7950000\n' | "$BGZIP" -c > "$OUT/intervals/call_regions.bed.gz"
+  "$TABIX" -f -p bed "$OUT/intervals/call_regions.bed.gz"
+fi
+
+# A normal subset to pair with tumor_small.bam (smoove), with the same ~1/3 fraction.
+if [[ -s $OUT/bam/normal.bam ]] && need "$OUT/bam/normal_small.bam.bai"; then
+  log "normal_small subset"
+  n=$("$SAMTOOLS" view -c -F 0x900 "$OUT/bam/normal.bam")
+  frac=$(awk -v n=$n 'BEGIN{f=200000/n; if (f>1) f=0.9999; printf "%.4f", f}')
+  "$SAMTOOLS" view -b -s "7${frac#0}" -o "$OUT/bam/normal_small.bam" "$OUT/bam/normal.bam"
+  "$SAMTOOLS" index "$OUT/bam/normal_small.bam"
+fi
+
+# ~25k-pair unaligned BAM for bwa-mem2 (sequence_align_and_tag). Subsampling by read-name
+# hash keeps mates together. The seed must differ from the one that made tumor_small (7):
+# with the same seed, the hashes are already all below 1/3, so 0.25 would keep 75%.
+if [[ -s $OUT/bam/tumor_small.unaligned.bam ]] && need "$OUT/bam/tumor_tiny.unaligned.bam"; then
+  log "tumor_tiny unaligned bam"
+  "$SAMTOOLS" view -b -s 11.25 -o "$OUT/bam/tumor_tiny.unaligned.bam" "$OUT/bam/tumor_small.unaligned.bam"
 fi
 
 # ---------------------------------------------------------------- 8. manifest

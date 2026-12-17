@@ -1,7 +1,7 @@
 {
   "cdna_fasta": "${TEST_INPUTS}/annotation/cdna_mini.fa",
   "kallisto_index": "${TEST_INPUTS}/annotation/kallisto_mini.idx",
-  "reads1": "${TEST_INPUTS}/rna/rna_R1.fastq.gz",
-  "reads2": "${TEST_INPUTS}/rna/rna_R2.fastq.gz",
+  "reads1": "${TEST_INPUTS}/rna/rna_small_R1.fastq.gz",
+  "reads2": "${TEST_INPUTS}/rna/rna_small_R2.fastq.gz",
   "reference_annotation": "${TEST_INPUTS}/annotation/mini.gtf"
 }

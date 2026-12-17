@@ -5,7 +5,7 @@ import csv
 import pytest
 
 from helpers import (NORMAL_SAMPLE, TUMOR_SAMPLE, assert_nonempty, assert_tsv_columns, assert_vcf,
-                     count_vcf_records, info_field, known_bug, run_tool, vcf_samples)
+                     count_vcf_records, info_field, known_bug, new_bug, run_tool, vcf_samples)
 from run_task import FIXTURES, TEST_INPUTS
 
 SV = TEST_INPUTS / "sv"
@@ -38,6 +38,17 @@ def test_smoove():
     out = run_tool("smoove", "smoove")
     assert_vcf(out["output_vcf"])
     assert_nonempty(out["output_vcf_csi"])
+    assert set(vcf_samples(out["output_vcf"])) == {TUMOR_SAMPLE, NORMAL_SAMPLE}
+
+
+@pytest.mark.tier1
+@pytest.mark.slow
+@new_bug("smoove.wdl:30 emits `--exclude` without `~{exclude_regions}`, so smoove gets a flag "
+         "with no value and setting exclude_regions breaks the call")
+def test_smoove_exclude_regions():
+    # With the bug, smoove rejects the bare flag at argument parsing, so this fails in seconds.
+    out = run_tool("smoove", "smoove", exclude_regions=str(TEST_INPUTS / "intervals/tp53.bed"))
+    assert_vcf(out["output_vcf"])
     assert set(vcf_samples(out["output_vcf"])) == {TUMOR_SAMPLE, NORMAL_SAMPLE}
 
 

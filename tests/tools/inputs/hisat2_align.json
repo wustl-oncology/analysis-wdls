@@ -1,6 +1,6 @@
 {
-  "fastq1": "${TEST_INPUTS}/rna/rna_R1.fastq.gz",
-  "fastq2": "${TEST_INPUTS}/rna/rna_R2.fastq.gz",
+  "fastq1": "${TEST_INPUTS}/rna/rna_small_R1.fastq.gz",
+  "fastq2": "${TEST_INPUTS}/rna/rna_small_R2.fastq.gz",
   "read_group_id": "rna",
   "read_group_fields": [
     "SM:rna",

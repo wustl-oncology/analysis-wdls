@@ -7,5 +7,7 @@
   "normal_bam": "${TEST_INPUTS}/bam/normal.bam",
   "normal_bam_bai": "${TEST_INPUTS}/bam/normal.bam.bai",
   "non_wgs": true,
-  "output_contigs": false
+  "output_contigs": false,
+  "call_regions": "${TEST_INPUTS}/intervals/call_regions.bed.gz",
+  "call_regions_tbi": "${TEST_INPUTS}/intervals/call_regions.bed.gz.tbi"
 }

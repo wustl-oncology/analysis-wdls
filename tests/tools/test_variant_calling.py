@@ -49,7 +49,8 @@ def test_mutect():
 
 @pytest.mark.tier1
 def test_strelka():
-    out = run_tool("strelka", "strelka")
+    # The command `mv`s its BAMs into the work dir, which fails on miniwdl's per-file bind mounts.
+    out = run_tool("strelka", "strelka", copy_input_files=True)
     for key in ("snvs", "indels"):
         assert_vcf(out[key])
         assert_nonempty(out[key + "_tbi"])

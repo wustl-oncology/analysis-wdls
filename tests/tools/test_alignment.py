@@ -50,7 +50,7 @@ def test_sequence_align_and_tag_bam_mode():
     assert_bam(bam)
     header = host_samtools("view", "-H", bam)
     assert "@RG\tID:rg1" in header
-    unaligned = TEST_INPUTS / "bam/tumor_small.unaligned.bam"
+    unaligned = TEST_INPUTS / "bam/tumor_tiny.unaligned.bam"
     assert _primary_count(bam) == int(host_samtools("view", "-c", "-F", "0x900", unaligned).strip())
     mapped = int(host_samtools("view", "-c", "-F", "0x904", bam).strip())
     assert mapped > 0.5 * _primary_count(bam)

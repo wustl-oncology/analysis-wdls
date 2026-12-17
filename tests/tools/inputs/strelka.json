@@ -7,5 +7,7 @@
   "normal_bam": "${TEST_INPUTS}/bam/normal.bam",
   "normal_bam_bai": "${TEST_INPUTS}/bam/normal.bam.bai",
   "exome_mode": true,
-  "cpu_reserved": 4
+  "cpu_reserved": 4,
+  "call_regions": "${TEST_INPUTS}/intervals/call_regions.bed.gz",
+  "call_regions_tbi": "${TEST_INPUTS}/intervals/call_regions.bed.gz.tbi"
 }

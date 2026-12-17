@@ -3,7 +3,7 @@
   "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
   "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
   "bams": [
-    "${TEST_INPUTS}/bam/tumor.bam",
-    "${TEST_INPUTS}/bam/normal.bam"
+    "${TEST_INPUTS}/bam/tumor_small.bam",
+    "${TEST_INPUTS}/bam/normal_small.bam"
   ]
 }
