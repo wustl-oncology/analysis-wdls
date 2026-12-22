@@ -67,7 +67,7 @@ task sequenceAlignAndTag {
                 | /usr/local/bin/samblaster -a --addMateTags \
                 | /opt/samtools/bin/samtools view -@ 2 -b -S /dev/stdin > "~{outname}"
         else
-            /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads $FASTQ1 --reads2 $FASTQ2 --adapter-trim-end RIGHT --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
+            /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads "$FASTQ1" --reads2 "$FASTQ2" --adapter-trim-end RIGHT --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
                 | bwa_blast_view > "~{outname}"
         fi
     fi
