@@ -9783,7 +9783,7 @@
    "callers": [
     "subworkflows/pindel.wdl:56 (somaticFilter)"
    ],
-   "docker": "\"mgibio/cle:v1.3.1\"",
+   "docker": "\"mgibio/cle:v1.4.2\"",
    "inputs": {
     "pindel_output_summary": {
      "default": null,
