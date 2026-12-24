@@ -3,11 +3,14 @@
 import pytest
 
 from helpers import (NORMAL_SAMPLE, TUMOR_SAMPLE, assert_nonempty, assert_vcf, count_vcf_records,
-                     info_field, new_bug, open_text, run_tool, vcf_positions, vcf_samples)
+                     new_bug, open_text, run_tool, vcf_positions, vcf_samples)
 from run_task import FIXTURES, TEST_INPUTS, TaskFailed
 
 TP53_HOTSPOT = ("chr17", 7675088)  # PASS in every caller's filtered VCF in test_inputs/vcf
 CONTAMINATION = str(FIXTURES / "contamination.txt")
+
+# Tests here pass copy_input_files=True when the command `mv`s its inputs into the work dir,
+# which fails on miniwdl's per-file bind mounts ("Device or resource busy").
 
 _CACHE = {}
 
@@ -49,7 +52,6 @@ def test_mutect():
 
 @pytest.mark.tier1
 def test_strelka():
-    # The command `mv`s its BAMs into the work dir, which fails on miniwdl's per-file bind mounts.
     out = run_tool("strelka", "strelka", copy_input_files=True)
     for key in ("snvs", "indels"):
         assert_vcf(out[key])
@@ -75,43 +77,32 @@ def test_varscan_germline():
 
 
 def _check_process_somatic(out):
-    for key in ("somatic_hc", "somatic", "germline_hc", "germline", "loh_hc", "loh"):
-        assert_vcf(out[key])
-    _, somatic = assert_vcf(out["somatic"], min_records=1)
-    assert all(info_field(r, "SS") == "2" for r in somatic)
-    return somatic
+    # The fixture is raw varscan_somatic output with 3 somatic and 4 germline calls. VarScan reads the
+    # FORMAT fields by position, so a VCF that other tools have rewritten doesn't work here.
+    expected = {"somatic": 3, "somatic_hc": 1, "germline": 4, "germline_hc": 4, "loh": 0, "loh_hc": 0}
+    assert {key: len(assert_vcf(out[key])[1]) for key in expected} == expected
+    assert TP53_HOTSPOT in vcf_positions(out["somatic_hc"])
 
 
 @pytest.mark.tier1
 def test_varscan_process_somatic():
-    out = run_tool("varscan_process_somatic", "varscanProcessSomatic", max_normal_freq=None)
-    somatic = _check_process_somatic(out)
-    assert len(somatic) == count_vcf_records(FIXTURES / "varscan_snvs.vcf")
+    _check_process_somatic(run_tool("varscan_process_somatic", "varscanProcessSomatic",
+                                    max_normal_freq=None, copy_input_files=True))
 
 
 @pytest.mark.tier1
-@new_bug("varscan_process_somatic.wdl:22 `--max-normal-freq {max_normal_freq}` is missing the `~`, "
-         "so VarScan gets the literal text instead of the number")
+@new_bug("varscan_process_somatic.wdl:23 `--max-normal-freq {max_normal_freq}` is missing the `~`, "
+         "so VarScan gets the literal text instead of the number and exits 1")
 def test_varscan_process_somatic_max_normal_freq():
-    out = run_tool("varscan_process_somatic", "varscanProcessSomatic", name="varscan_process_somatic_mnf",
-                   max_normal_freq=0.05)
-    _check_process_somatic(out)
-    # VarScan echoes its effective settings; the given frequency must be in effect.
-    log = (_stdout_of(out) or "")
-    assert "{max_normal_freq}" not in log
-    assert "0.05" in log
-
-
-def _stdout_of(out):
-    from pathlib import Path
-    logs = sorted(Path(out["_run_dir"]).rglob("stderr.txt")) + sorted(Path(out["_run_dir"]).rglob("stdout.txt"))
-    return "\n".join(p.read_text(errors="replace") for p in logs)
+    _check_process_somatic(run_tool("varscan_process_somatic", "varscanProcessSomatic",
+                                    name="varscan_process_somatic_mnf", max_normal_freq=0.05,
+                                    copy_input_files=True))
 
 
 # ---------------------------------------------------------------- pindel chain
 
 def _pindel():
-    return run_tool("pindel", "pindel")
+    return run_tool("pindel", "pindel", copy_input_files=True)
 
 
 def _cat_out():
@@ -170,17 +161,19 @@ def _assert_gvcf(path):
 
 
 @pytest.mark.tier1
-@new_bug("gatk_haplotype_caller.wdl:40-43 the `-z` test is inverted and `$CONTAMINATION_FILE}` has a stray "
+@new_bug("gatk_haplotype_caller.wdl:43-46 the `-z` test is inverted and `$CONTAMINATION_FILE}` has a stray "
          "brace: without contamination_fraction the command gets a bare `--contamination` and GATK fails")
 def test_gatk_haplotype_caller_default():
-    out = run_tool("gatk_haplotype_caller", "gatkHaplotypeCaller", name="gatk_haplotype_caller_default")
+    out = run_tool("gatk_haplotype_caller", "gatkHaplotypeCaller", name="gatk_haplotype_caller_default",
+                   copy_input_files=True)
     _assert_gvcf(out["gvcf"])
 
 
 @pytest.mark.tier1
 def test_gatk_haplotype_caller_gvcf():
     # contamination_fraction is passed only to avoid the bug above.
-    out = run_tool("gatk_haplotype_caller", "gatkHaplotypeCaller", contamination_fraction=CONTAMINATION)
+    out = run_tool("gatk_haplotype_caller", "gatkHaplotypeCaller", contamination_fraction=CONTAMINATION,
+                   copy_input_files=True)
     header, records = _assert_gvcf(out["gvcf"])
     assert_nonempty(out["gvcf_tbi"])
     assert vcf_samples(out["gvcf"]) == [TUMOR_SAMPLE]
@@ -200,7 +193,7 @@ def test_docm_gatk_haplotype_caller():
 
 @pytest.mark.tier1
 def test_bam_readcount():
-    out = run_tool("bam_readcount", "bamReadcount")
+    out = run_tool("bam_readcount", "bamReadcount", copy_input_files=True)
     assert out["snv_bam_readcount_tsv"].endswith(f"test_{TUMOR_SAMPLE}_bam_readcount_snv.tsv")
     rows = [ln.split("\t") for ln in open(out["snv_bam_readcount_tsv"]).read().splitlines()]
     assert rows, "no SNV readcounts"

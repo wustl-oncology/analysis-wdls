@@ -3,7 +3,7 @@
 import pytest
 
 from helpers import (NORMAL_SAMPLE, TUMOR_SAMPLE, assert_nonempty, assert_vcf, count_vcf_records,
-                     info_field, known_bug, missing_input, run_tool, vcf_header_and_records,
+                     info_field, missing_input, run_tool, vcf_header_and_records,
                      vcf_positions, vcf_samples)
 from run_task import FIXTURES, TEST_INPUTS
 
@@ -133,11 +133,13 @@ def test_fp_filter():
 
 
 @pytest.mark.tier1
-@known_bug("fp_filter.wdl:41 emits `--max_var_mm_qualsum` (underscores); fpfilter.pl only takes dashed options")
 def test_fp_filter_max_var_mm_qualsum():
-    out = run_tool("fp_filter", "fpFilter", name="fp_filter_max_var_mm_qualsum", max_var_mm_qualsum=100)
-    _, records = assert_vcf(out["filtered_vcf"])
+    # fpfilter.pl really does spell this one option with underscores. Its default is 100, so use
+    # another value to show that the option gets through.
+    out = run_tool("fp_filter", "fpFilter", name="fp_filter_max_var_mm_qualsum", max_var_mm_qualsum=50)
+    header, records = assert_vcf(out["filtered_vcf"])
     assert len(records) == count_vcf_records(MUTECT_FULL)
+    assert "MMQS50" in _filters(header)
 
 
 @pytest.mark.tier1

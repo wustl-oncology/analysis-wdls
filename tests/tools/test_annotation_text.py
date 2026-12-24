@@ -52,7 +52,7 @@ def test_bgzip():
 
 
 @pytest.mark.tier1
-@known_bug("add_string_at_line.wdl:21 awk is given no input file, so the output is empty")
+@known_bug("add_string_at_line.wdl:22 awk is given no input file, so the output is empty")
 def test_add_string_at_line():
     src = TEST_INPUTS / "text/table.tsv"
     out = run_tool("add_string_at_line", "addStringAtLine", output_name="table.with_line.tsv")
@@ -64,7 +64,7 @@ def test_add_string_at_line():
 
 
 @pytest.mark.tier1
-@known_bug("add_string_at_line_bgzipped.wdl:22 bgzip writes to stdout with no redirect; output never written")
+@known_bug("add_string_at_line_bgzipped.wdl:23 bgzip writes to stdout with no redirect; output never written")
 def test_add_string_at_line_bgzipped():
     src = TEST_INPUTS / "vcf/mutect_filtered.vcf.gz"
     out = run_tool("add_string_at_line_bgzipped", "addStringAtLineBgzipped",

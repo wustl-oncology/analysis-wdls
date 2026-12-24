@@ -5,7 +5,7 @@ import itertools
 
 import pytest
 
-from helpers import assert_bam, assert_nonempty, host_samtools, known_bug, open_text, run_tool
+from helpers import assert_bam, assert_nonempty, host_samtools, open_text, run_tool
 from run_task import TEST_INPUTS
 
 R1 = TEST_INPUTS / "bam/tumor_R1.fastq.gz"
@@ -57,8 +57,6 @@ def test_sequence_align_and_tag_bam_mode():
 
 
 @pytest.mark.tier1
-@known_bug("sequence_align_and_tag.wdl:70 flexbar is given `--reads $FASTQ2 --reads2 $FASTQ2`; "
-           "R1 is dropped and R2 is aligned as both mates")
 def test_sequence_align_and_tag_fastq_trimming(tmp_path):
     fq1 = _subsample(R1, tmp_path / "sub_R1.fastq.gz")
     fq2 = _subsample(R2, tmp_path / "sub_R2.fastq.gz")

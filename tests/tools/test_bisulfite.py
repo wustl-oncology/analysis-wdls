@@ -123,7 +123,7 @@ def test_biscuit_markdup():
 
 
 @pytest.mark.tier1
-@new_bug("biscuit_pileup.wdl:24 writes out.vcf but line 28 declares `File vcf = \"output.vcf\"`, "
+@new_bug("biscuit_pileup.wdl:26 writes out.vcf but line 30 declares `File vcf = \"output.vcf\"`, "
          "so the task always fails to collect its output. Also, lines 4-8 declare no BAM index (and "
          "biscuit_markdup.wdl makes none), so biscuit logs 'Cannot find index' and the VCF has no records")
 def test_biscuit_pileup():

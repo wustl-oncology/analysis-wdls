@@ -1,6 +1,7 @@
 """Assertion helpers shared by the tool tests."""
 
 import gzip
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -109,16 +110,31 @@ def assert_gzip(path):
 
 # ---------------------------------------------------------------- running and marking
 
-def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_files=False, **overrides):
+# What miniwdl logs when a task dies of SIGILL.
+ILLEGAL_INSTRUCTION = "command failed with exit status 132"
+
+
+def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_files=False,
+             min_cores=None, min_memory_gb=None, call_cache=True, **overrides):
     """Run `task` from definitions/tools/<tool>.wdl with tests/tools/inputs/<tool>.json.
 
     Keyword overrides replace template keys; an override of None drops the key.
     copy_input_files=True copies inputs into the container instead of bind-mounting
     them, for tasks that `mv` an input file (allowed by Cromwell, refused by a mount).
+    min_cores, min_memory_gb and call_cache are described in run_task().
     """
-    from run_task import load_inputs, run_task
-    return run_task(tool, task, load_inputs(tool, **overrides), name=name or tool,
-                    workflow=workflow, timeout=timeout, copy_input_files=copy_input_files)
+    import pytest
+    from run_task import TaskFailed, load_inputs, run_task, runner
+    try:
+        return run_task(tool, task, load_inputs(tool, **overrides), name=name or tool,
+                        workflow=workflow, timeout=timeout, copy_input_files=copy_input_files,
+                        min_cores=min_cores, min_memory_gb=min_memory_gb, call_cache=call_cache)
+    except TaskFailed as exc:
+        # The amd64 images are emulated on an ARM Mac, and the emulator lacks AVX.
+        if runner() == "miniwdl" and platform.machine() == "arm64" and ILLEGAL_INSTRUCTION in str(exc):
+            pytest.skip(f"{tool} needs CPU instructions that this ARM host can't emulate; "
+                        "run it on an x86 machine")
+        raise
 
 
 def known_bug(reason):

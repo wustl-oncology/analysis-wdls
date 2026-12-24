@@ -1,8 +1,9 @@
 # Tool tests
 
 Each of the 126 WDL 1.0 tools in `definitions/tools/` has at least one pytest test in
-`tests/tools/`. A test runs one task through miniwdl on the small chr17 bundle in
-`test_inputs/` and checks the outputs. Each test asserts that every output exists, is
+`tests/tools/`. A test runs one task on the small chr17 bundle in `test_inputs/` and checks the
+outputs. Tasks run through miniwdl by default, or through Cromwell, either locally or on Google
+Cloud Batch (see "Running on Cromwell"). Each test asserts that every output exists, is
 non-empty and is well-formed (valid VCF/BAM/TSV/gzip). It also checks one cheap real property,
 such as the TP53 hotspot (chr17:7675088 C>T) being called, records surviving a filter, or a
 sample being renamed.
@@ -11,13 +12,13 @@ sample being renamed.
 
 ### 1. Python environment
 
-You need miniwdl (1.16+), pytest, and host samtools/bcftools/tabix/bgzip for the output
+You need miniwdl (1.16+), pytest, pytest-xdist (to run tests in parallel), and host samtools/bcftools/tabix/bgzip for the output
 checks. The tests look for miniwdl at `$MINIWDL`, then `tmp/conda_miniwdl/bin/miniwdl`, then
 `PATH`. They look for samtools and the others in `tmp/conda_hisat2/bin`, then `PATH`.
 
 ```bash
 conda create -y -p tmp/conda_miniwdl -c conda-forge -c bioconda \
-    python=3.12 miniwdl pytest samtools bcftools htslib
+    python=3.12 miniwdl pytest pytest-xdist samtools bcftools htslib
 export PATH=$PWD/tmp/conda_miniwdl/bin:$PATH
 ```
 
@@ -53,20 +54,39 @@ export SINGULARITY_CACHEDIR=/some/scratch/singularity_cache  # image cache; need
 
 With a non-Docker backend, the conftest checks for `singularity`/`apptainer`/`podman` on `PATH`
 instead of Docker. The bisulfite align/pileup helpers call `docker run` directly, which is a
-workaround for the biscuit WDL bugs. Without Docker they fail, and their downstream tests
+workaround for the biscuit WDL bugs. They need Docker on this machine with either runner. Without it they fail, and their downstream tests
 (markdup, vcf2bed, bedgraph_to_bigwig) skip.
 
 ### 4. Resources
 
-Run the suite on a compute node, not a login node. Give it at least 4 CPUs and 16 GB.
-Several tasks hardcode a large Java heap (see "Environment limits"), so set
-`WDL_MEMORY_MAX=16G` to let them start. Tests run serially. Expect roughly 1–2 hours for
-`-m tier1` the first time, while images are pulled, and less afterwards. For example, with LSF:
+The tool WDLs take optional `cores`, `memory_gb` and `preemptible_tries` inputs, whose defaults are
+the production values. The runner sets `cores` to 2 and `memory_gb` to 4 on every task that has
+them, and the commands derive their thread counts and Java heaps from those. So most tests fit in
+4 GB. `test_manta_somatic` needs 6 GB, because Manta reserves 4 GB for one of its steps.
+
+Give Docker at least 8 GB of memory (Docker Desktop: Settings > Resources). With 4 GB, set
+`WDL_TEST_MEMORY_GB=3` and expect `test_manta_somatic` to fail.
+
+On a Mac, this wrapper raises Docker Desktop to 8 GB for one command, then lowers it to 4 GB:
+
+```bash
+tests/scripts/with_docker_memory.sh python -m pytest -m tier1 tests
+```
+
+Set `DOCKER_TEST_GB` and `DOCKER_IDLE_GB` for other sizes. Each change restarts Docker Desktop, so
+the script won't make one while other containers or image builds are running.
+
+Give Docker plenty of disk too: the images for tier 1 take about 70 GB unpacked, on top of
+whatever else you keep there. When Docker's disk is full, miniwdl reports "docker image not found"
+instead of the real cause. If you see that for an image that exists, run
+`docker pull --platform linux/amd64 <image>` by hand, which prints the actual error.
+
+On a cluster, use a compute node, not a login node. For example, with LSF:
 
 ```bash
 bsub -Is -n 4 -M 16G -R 'rusage[mem=16G]' -q <interactive-queue> bash
 cd analysis-wdls
-export PATH=$PWD/tmp/conda_miniwdl/bin:$PATH WDL_MEMORY_MAX=16G
+export PATH=$PWD/tmp/conda_miniwdl/bin:$PATH
 export MINIWDL__SCHEDULER__CONTAINER_BACKEND=singularity
 pytest -m tier1 -rsx --junitxml=tmp/tier1.xml 2>&1 | tee tmp/tier1.log
 ```
@@ -87,7 +107,14 @@ tmp/conda_miniwdl/bin/pytest tests/tools/test_rna.py::test_kallisto
 
 # Skip the multi-minute callers
 tmp/conda_miniwdl/bin/pytest -m "tier1 and not slow"
+
+# Two test files at a time (each needs its own 4 GB)
+tmp/conda_miniwdl/bin/pytest -m tier1 -n 2 --dist loadfile
 ```
+
+miniwdl caches each successful task in `tmp/wdl_runs/.call_cache`. A rerun only executes tasks
+whose WDL or inputs changed, so fixing an assertion or one tool doesn't repeat the rest. Set
+`WDL_CALL_CACHE=0` to run everything again.
 
 Markers are defined in `pytest.ini`:
 
@@ -101,19 +128,83 @@ Settings come from environment variables:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MINIWDL` | `tmp/conda_miniwdl/bin/miniwdl`, then `PATH` | miniwdl binary |
+| `WDL_RUNNER` | `miniwdl` | `miniwdl` or `cromwell`; `pytest --runner=...` overrides it |
+| `WDL_TEST_CORES` / `WDL_TEST_MEMORY_GB` | `2` / `4` | the `cores` and `memory_gb` inputs, never above a tool's own default |
 | `WDL_RUNS_DIR` | `tmp/wdl_runs/` (gitignored) | where run directories go |
-| `WDL_CPU_MAX` / `WDL_MEMORY_MAX` | `4` / `3G` | clamp every task's runtime request |
-| `WDL_TASK_TIMEOUT` | `900` | seconds before a run is killed |
+| `MINIWDL` | `tmp/conda_miniwdl/bin/miniwdl`, then `PATH` | miniwdl binary |
+| `WDL_CPU_MAX` / `WDL_MEMORY_MAX` | `0` (what the host has) | miniwdl only: clamp every task's runtime request |
+| `WDL_TASK_TIMEOUT` | `900` | miniwdl only: seconds before a run is killed, including the image pull |
+| `WDL_CALL_CACHE` | `1` | miniwdl only: `0` turns the call cache off |
 
 Each run gets its own directory, `tmp/wdl_runs/<tool or run name>/<timestamp>/`. When a run fails, the error
 names that directory, and the task's `stderr.txt` and `command` are under it.
+
+## Running on Cromwell
+
+Cromwell is the production engine. With `--runner=cromwell`, pytest starts one Cromwell server for
+the session, submits each test to it as a small generated workflow, and stops it at the end. You
+need Java 17 or newer, the `requests` Python package, and a Cromwell jar from
+<https://github.com/broadinstitute/cromwell/releases> (91 was tested) in `tmp/cromwell/`.
+
+**Locally**, in Docker, with no cloud access:
+
+```bash
+pytest --runner=cromwell tests/tools/test_bam_processing.py
+```
+
+**On Google Cloud Batch**, which `WDL_GCS_ROOT` selects:
+
+```bash
+pip install google-cloud-storage
+export WDL_GCP_PROJECT=<project>
+export WDL_GCS_ROOT=gs://<bucket>/<prefix>          # test data and Cromwell's working files
+export WDL_GCP_SERVICE_ACCOUNT=<account that runs the Batch jobs>
+# This also needs application-default credentials with access to the bucket and to Batch.
+
+python tests/cromwell_backend.py sync               # upload the test data; repeat when it changes
+pytest --runner=cromwell -m tier1 tests/tools/test_bam_processing.py    # a small check first
+pytest --runner=cromwell -m tier1 -n 16             # then everything
+```
+
+Leave out `--dist loadfile` on Batch. It would limit the run to one test per file at a time.
+
+Outputs are downloaded to the run directory, so the assertions are the same as with miniwdl. Tests
+pass `preemptible_tries=0`. `applyBqsr` in `bqsr.wdl` ignores it and asks for a preemptible VM.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CROMWELL_URL` | none | use this running server instead of starting one |
+| `CROMWELL_JAR` | newest in `tmp/cromwell/` | jar to start |
+| `CROMWELL_CONF` | `tests/cromwell/{gcpbatch,local}.conf` | server configuration |
+| `CROMWELL_JAVA` / `CROMWELL_HEAP` | `java` / `2g` | how to start it |
+| `CROMWELL_OPTIONS` | none | workflow options JSON to send with every test |
+| `WDL_CROMWELL_TIMEOUT` | `3600` | seconds before a workflow is aborted |
+| `WDL_CROMWELL_LOCAL_JOBS` | `2` | local only: tasks at a time |
+| `WDL_GCP_REGION` | `us-central1` | Batch only |
+
+## CI
+
+- `.github/workflows/tool-tests.yaml` runs tier 1 on pull requests that touch the tools or the
+  tests, in seven shards.
+- `.github/workflows/tool-tests-nightly.yaml` runs tier 2, plus a few tools on Cromwell.
+
+Both get `test_inputs/` from the archive that `tests/data/bundle.json` names, and do nothing except
+warn while its `url` is empty. To publish new data:
+
+```bash
+python3 tests/data/bundle.py pack      # writes tmp/test_inputs.tar.gz and updates the sha256
+# upload the archive somewhere the runners can download it, set "url" in bundle.json, commit
+```
+
+`python3 tests/data/bundle.py fetch` then also fills `test_inputs/` in a fresh clone.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `run_task.py` | Writes the inputs JSON, runs `miniwdl run --task` and returns outputs as absolute paths. A failure raises `TaskFailed`, with `run_dir`. |
+| `run_task.py` | Adds the resource inputs, runs one task with miniwdl or Cromwell, and returns outputs as absolute paths. A failure raises `TaskFailed`, with `run_dir`. |
+| `cromwell_backend.py`, `cromwell/` | The Cromwell runner: generated wrapper workflow, server, Cloud Storage upload and download; and the server configurations. |
+| `data/` | Scripts that build, check and package `test_inputs/`. |
 | `helpers.py` | `run_tool()`, which loads `tools/inputs/<tool>.json` and applies overrides (`None` drops a key). Also the VCF/BAM/TSV assertions and the `known_bug`, `new_bug` and `missing_input` markers. |
 | `conftest.py` | Session fixtures shared across files, such as the germline HaplotypeCaller chain. |
 | `tools/inputs/*.json` | Input templates. `${TEST_INPUTS}` and `${FIXTURES}` are expanded at run time. |
@@ -143,11 +234,10 @@ Running with `-rsx` lists every skip and xfail reason.
 
 ## Environment limits
 
-Every task's memory request is clamped to 3 GB, but some commands hardcode a larger Java heap,
-such as `-Xmx16g` in sort_vcf, `-Xmx8g` in the GATK3 tools and `-Xmx38g` in
-picard_merge_vcfs. On a small Docker VM, the JVM may refuse to start or be OOM-killed. That
-is a limit of the test machine, not a WDL bug.
-
-Manta's `mergeLocusGraph` step reserves 4 GB inside the container. On a Docker VM with less
-than about 5 GB (Docker Desktop's default is 4 GB), `test_manta_somatic` fails with "Task
-memory requirement exceeds full available resources".
+- Most images are amd64 only. On an arm64 Mac they run under emulation, which is slow and lacks
+  AVX. Tools that need it (flexbar in `trim_fastq` and `sequence_align_and_tag`) die with an
+  illegal instruction, and `run_tool` turns that into a skip on arm64 hosts only.
+- miniwdl bind-mounts inputs, so a task that runs `mv` on an input fails with "Device or resource
+  busy". Pass `copy_input_files=True` to `run_tool` for those. Cromwell doesn't need it.
+- `test_filter_vcf_coding_variant` needs internet access: `filter_vep --ontology` looks terms up
+  in a web service.

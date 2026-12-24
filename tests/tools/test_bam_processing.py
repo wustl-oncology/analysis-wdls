@@ -2,7 +2,7 @@
 
 import pytest
 
-from helpers import assert_bam, assert_nonempty, host_samtools, run_tool
+from helpers import assert_bam, assert_nonempty, host_samtools, new_bug, run_tool
 from run_task import TEST_INPUTS
 
 SMALL = TEST_INPUTS / "bam/tumor_small.bam"
@@ -54,6 +54,8 @@ def test_index_cram():
 
 
 @pytest.mark.tier1
+@new_bug("merge_bams.wdl:36 has `true=1 false=0`; WDL needs strings, so miniwdl can't render the command "
+         "(Cromwell accepts it and passes)")
 def test_merge_bams():
     out = run_tool("merge_bams", "mergeBams")
     assert_bam(out["merged_bam"])

@@ -9,3 +9,11 @@ test_inputs/
 tmp/
 .pytest_cache/
 __pycache__/
+
+# local working notes
+/review.md
+/summary.md
+
+# macOS and large local data
+.DS_Store
+/RNAseq_Tumor.tar

@@ -131,8 +131,12 @@ def test_concordance():
     cols = assert_tsv_columns(out["somalier_pairs"], ["relatedness"], comment=None)
     assert any(c.lstrip("#") == "sample_a" for c in cols)
     pair = first_lines(out["somalier_pairs"], 2)[1].split("\t")
-    # Tumor and normal come from the same individual.
-    assert float(pair[cols.index("relatedness")]) > 0.5
+    # Tumor and normal come from the same individual, so no site is homozygous for different
+    # alleles. Relatedness is no use here: HCC1395 has lost heterozygosity across this region,
+    # so the tumor has no het sites and somalier reports 0.
+    assert int(pair[cols.index("n")]) >= 100
+    assert int(pair[cols.index("ibs0")]) == 0
+    assert float(pair[cols.index("hom_concordance")]) > 0.8
     assert_nonempty(out["somalier_samples"])
 
 

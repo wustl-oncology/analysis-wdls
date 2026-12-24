@@ -22,7 +22,8 @@ def _ids(records):
 @pytest.mark.tier1
 @pytest.mark.slow
 def test_manta_somatic():
-    out = run_tool("manta_somatic", "mantaSomatic")
+    # Manta's mergeLocusGraph step reserves 4 GB of its own.
+    out = run_tool("manta_somatic", "mantaSomatic", min_memory_gb=6)
     for key in ("all_candidates", "small_candidates"):
         assert_vcf(out[key])
         assert_nonempty(out[key + "_tbi"])
@@ -34,6 +35,8 @@ def test_manta_somatic():
 
 @pytest.mark.tier1
 @pytest.mark.slow
+@new_bug("smoove.wdl:6 takes the BAMs without their indexes, so svtyper's genotyping step fails with "
+         "\"fetch called on bamfile without index\"")
 def test_smoove():
     out = run_tool("smoove", "smoove")
     assert_vcf(out["output_vcf"])
@@ -43,7 +46,7 @@ def test_smoove():
 
 @pytest.mark.tier1
 @pytest.mark.slow
-@new_bug("smoove.wdl:30 emits `--exclude` without `~{exclude_regions}`, so smoove gets a flag "
+@new_bug("smoove.wdl:32 emits `--exclude` without `~{exclude_regions}`, so smoove gets a flag "
          "with no value and setting exclude_regions breaks the call")
 def test_smoove_exclude_regions():
     # With the bug, smoove rejects the bare flag at argument parsing, so this fails in seconds.
@@ -75,16 +78,20 @@ def test_cnvkit_batch():
 
 
 @pytest.mark.tier1
+@new_bug("cnvkit_vcf_export.wdl:24,28 call /usr/bin/python, which mgibio/cnvkit:0.9.9 doesn't have, and "
+         "line 27 passes a value to `-y`, which takes none")
 def test_cnvkit_vcf_export():
+    # The fixture has one loss, one neutral segment and one gain; only the changes are exported.
     out = run_tool("cnvkit_vcf_export", "cnvkitVcfExport")
     assert out["cnvkit_vcf"].endswith("cnvkit.vcf")
     _, records = assert_vcf(out["cnvkit_vcf"])
-    assert all(info_field(r, "SVTYPE") in ("DEL", "DUP") for r in records)
+    assert [info_field(r, "SVTYPE") for r in records] == ["DEL", "DUP"]
 
 
 # ---------------------------------------------------------------- annotation and merging
 
 @pytest.mark.tier1
+@new_bug("duphold.wdl:5 takes the BAM without its index, so duphold fails with \"could not open bam index\"")
 def test_duphold():
     out = run_tool("duphold", "duphold")
     header, records = assert_vcf(out["annotated_sv_vcf"], min_records=1)
@@ -106,7 +113,7 @@ def test_survivor():
 
 
 @pytest.mark.tier1
-@known_bug("bcftools_merge.wdl:24,26 renders `--force-samples true` and `--missing-to-ref false`; "
+@known_bug("bcftools_merge.wdl:25,27 renders `--force-samples true` and `--missing-to-ref false`; "
            "the booleans become input file names")
 def test_bcftools_merge():
     out = run_tool("bcftools_merge", "bcftoolsMerge")

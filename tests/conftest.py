@@ -6,13 +6,15 @@ Markers:
   slow   takes more than a couple of minutes even on tiny data
 
 Options:
-  --tier {1,2,all}  select tests by tier (default: all)
+  --tier {1,2,all}             select tests by tier (default: all)
+  --runner {miniwdl,cromwell}  what runs the WDL tasks (default: $WDL_RUNNER, or miniwdl)
 """
 
 import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -21,7 +23,7 @@ TESTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS_DIR))
 sys.path.insert(0, str(TESTS_DIR / "tools"))
 
-from run_task import FIXTURES, REPO, TEST_INPUTS, TaskFailed, load_inputs, run_task  # noqa: E402
+from run_task import FIXTURES, REPO, TEST_INPUTS, TaskFailed, load_inputs, run_task, runner  # noqa: E402
 from helpers import count_vcf_records  # noqa: E402
 
 TUMOR_SAMPLE = "H_NJ-HCC1395-HCC1395"
@@ -32,6 +34,11 @@ TP53_INTERVAL = "chr17:7661778-7687538"
 def pytest_addoption(parser):
     parser.addoption("--tier", action="store", default="all", choices=["1", "2", "all"],
                      help="run only tier-1 or tier-2 tool tests (default: all)")
+    parser.addoption("--runner", action="store", choices=["miniwdl", "cromwell"],
+                     help="what runs the WDL tasks (default: $WDL_RUNNER, or miniwdl)")
+
+
+_cromwell_server = None
 
 
 def pytest_configure(config):
@@ -39,6 +46,28 @@ def pytest_configure(config):
                        ("tier2", "tool test needing big data or a slow algorithm"),
                        ("slow", "slow even on tiny data")]:
         config.addinivalue_line("markers", f"{name}: {desc}")
+    if config.getoption("--runner"):
+        os.environ["WDL_RUNNER"] = config.getoption("--runner")
+    # pytest-xdist workers inherit the environment, so they share this server and session name.
+    is_worker = hasattr(config, "workerinput")
+    if runner() == "cromwell" and not is_worker and not config.option.collectonly:
+        os.environ.setdefault("WDL_TEST_SESSION", f"{time.strftime('%Y%m%d_%H%M%S')}_{os.getpid()}")
+        if not os.environ.get("CROMWELL_URL"):
+            from cromwell_backend import start_server
+            global _cromwell_server
+            try:
+                _cromwell_server, os.environ["CROMWELL_URL"] = start_server()
+            except RuntimeError as exc:
+                raise pytest.UsageError(str(exc)) from exc
+
+
+def pytest_unconfigure(config):
+    global _cromwell_server
+    if _cromwell_server is not None:
+        from cromwell_backend import stop_server
+        stop_server(_cromwell_server)
+        _cromwell_server = None
+        del os.environ["CROMWELL_URL"]
 
 
 def _container_backend():
@@ -51,6 +80,8 @@ def _container_backend():
 
 def _docker_available():
     """True when the configured container backend can run tasks (name kept for callers)."""
+    if runner() == "cromwell" and (os.environ.get("WDL_GCS_ROOT") or os.environ.get("CROMWELL_URL")):
+        return True  # the server's backend runs the containers
     backend = _container_backend()
     if backend in ("singularity", "apptainer", "podman"):
         exe = "podman" if backend == "podman" else (shutil.which("singularity") and "singularity") or "apptainer"
@@ -137,11 +168,11 @@ def germline(ref, small_bam):
             **ref, "bam": small_bam["bam"], "bai": small_bam["bai"],
             "emit_reference_confidence": "NONE", "gvcf_gq_bands": [],
             "intervals": [TP53_INTERVAL], "output_file_name": "germline.vcf.gz",
-            # Workaround for the contamination bug at gatk_haplotype_caller.wdl:40-43:
+            # Workaround for the contamination bug at gatk_haplotype_caller.wdl:43-46:
             # without this file the command gets a bare `--contamination` and GATK fails.
             # With it the value is silently ignored, which is fine for a 0.0 fraction.
             "contamination_fraction": str(FIXTURES / "contamination.txt"),
-        }, name="germline_hc")
+        }, name="germline_hc", copy_input_files=True)  # the command `mv`s its BAM
     except TaskFailed as exc:
         pytest.skip(f"germline bootstrap failed at gatk_haplotype_caller: {str(exc)[:300]}")
     out["vcf"], out["vcf_tbi"] = hc["gvcf"], hc["gvcf_tbi"]

@@ -230,6 +230,14 @@ if [[ -s $OUT/bam/tumor_small.unaligned.bam ]] && need "$OUT/bam/tumor_tiny.unal
   "$SAMTOOLS" view -b -s 11.25 -o "$OUT/bam/tumor_tiny.unaligned.bam" "$OUT/bam/tumor_small.unaligned.bam"
 fi
 
+# tumor_small restricted to the call_regions window around TP53 (~30k reads), for the bqsr
+# workflow. It builds its scatter intervals from the dict, so the reads are what get restricted.
+if [[ -s $OUT/bam/tumor_small.bam ]] && need "$OUT/bam/tumor_tp53.bam.bai"; then
+  log "tumor_tp53 slice"
+  "$SAMTOOLS" view -b -o "$OUT/bam/tumor_tp53.bam" "$OUT/bam/tumor_small.bam" chr17:7400001-7950000
+  "$SAMTOOLS" index "$OUT/bam/tumor_tp53.bam"
+fi
+
 # ---------------------------------------------------------------- 8. manifest
 log "manifest"
 python3 - "$OUT" <<'EOF'
