@@ -664,7 +664,7 @@
     "subworkflows/merge_svs.wdl:42 (survivorAnnotateVariants)",
     "subworkflows/merge_svs.wdl:65 (bcftoolsAnnotateVariants)"
    ],
-   "docker": "\"mgibio/annotsv-cwl:2.1\"",
+   "docker": "\"chrisamiller/annotsv-slim:2.1\"",
    "inputs": {
     "genome_build": {
      "default": null,
@@ -4732,7 +4732,7 @@
     "subworkflows/docm_germline.wdl:20 (gatkHaplotypecaller)",
     "wrapper tools/docm_gatk_haplotype_caller.wdl:66 (docmGatkHaplotypeCaller)"
    ],
-   "docker": "\"broadinstitute/gatk:4.1.2.0\"",
+   "docker": "\"chrisamiller/gatk-callers-slim:0.1\"",
    "inputs": {
     "bam": {
      "default": null,
@@ -5267,7 +5267,7 @@
     "subworkflows/merge_svs.wdl:35 (filterBlocklistSurvivor)",
     "subworkflows/merge_svs.wdl:58 (filterBlocklistBcftools)"
    ],
-   "docker": "\"mgibio/basespace_chromoseq:v12\"",
+   "docker": "\"chrisamiller/svtools-slim:0.4.0\"",
    "inputs": {
     "blocklist_bedpe": {
      "default": null,
@@ -6403,7 +6403,7 @@
     "subworkflows/gatk_haplotypecaller_iterator.wdl:28 (haplotypeCaller)",
     "wrapper tools/gatk_haplotype_caller.wdl:84 (gatkHaplotypeCaller)"
    ],
-   "docker": "\"broadinstitute/gatk:4.1.8.1\"",
+   "docker": "\"chrisamiller/gatk-callers-slim:0.1\"",
    "inputs": {
     "bai": {
      "default": null,
@@ -8892,7 +8892,7 @@
     "subworkflows/mutect.wdl:38 (mutectTask)",
     "wrapper tools/mutect.wdl:76 (mutect)"
    ],
-   "docker": "\"broadinstitute/gatk:4.2.3.0\"",
+   "docker": "\"chrisamiller/gatk-callers-slim:0.1\"",
    "inputs": {
     "interval_list": {
      "default": null,

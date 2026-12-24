@@ -15,7 +15,7 @@ task filterSvVcfBlocklistBedpe {
     preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{memory_gb}GB"
-    docker: "mgibio/basespace_chromoseq:v12"
+    docker: "chrisamiller/svtools-slim:0.4.0"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

@@ -6,7 +6,7 @@
 # svtools environment: pip, headers, static libraries, sanitizer libraries, and the MKL variants
 # for other threading layers and for Xeon Phi. The MKL kernels for the usual CPUs all stay.
 #
-#   docker build --platform linux/amd64 -t svtools-slim:0.4.0 docker/svtools-slim
+#   docker build --platform linux/amd64 -t chrisamiller/svtools-slim:0.4.0 docker/svtools-slim
 
 FROM mgibio/basespace_chromoseq:v12@sha256:d85d5d05e9708cdc82a4ba7b14f8b7efbd20582108c4283c0fea339d523d671f AS original
 RUN mkdir -p /slim/opt/conda/envs /slim/usr/local/bedtools2/bin && \

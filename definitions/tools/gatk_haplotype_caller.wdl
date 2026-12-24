@@ -30,7 +30,7 @@ task gatkHaplotypeCaller {
     preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{memory_gb}GB"
-    docker: "broadinstitute/gatk:4.1.8.1"
+    docker: "chrisamiller/gatk-callers-slim:0.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 
@@ -46,7 +46,7 @@ task gatkHaplotypeCaller {
     fi
 
     # do the task itself
-    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g HaplotypeCaller \
+    /opt/gatk-4.1.8.1/gatk --java-options -Xmx~{jvm_mem_gb}g HaplotypeCaller \
     -R ~{reference} \
     -I ~{basename(bam)} \
     -ERC ~{emit_reference_confidence} \

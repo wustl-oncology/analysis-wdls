@@ -8,7 +8,7 @@
 # gzipped. The bedtools wrapper unpacks it to $TMPDIR while "bedtools nuc" runs, which needs 3.2 GB
 # of free disk for that moment.
 #
-#   docker build --platform linux/amd64 -t annotsv-cwl:2.1-slim docker/annotsv-slim
+#   docker build --platform linux/amd64 -t chrisamiller/annotsv-slim:2.1 docker/annotsv-slim
 
 FROM mgibio/annotsv-cwl:2.1@sha256:529eb4d1466b3a609e75a1fa063f1a56397e72a802eba774c6bd5405a5fb3f3c AS original
 RUN mkdir -p /slim/opt/bedtools2/bin && \

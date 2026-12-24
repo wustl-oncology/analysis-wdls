@@ -15,7 +15,7 @@ task annotsv {
     preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{memory_gb}GB"
-    docker: "mgibio/annotsv-cwl:2.1"
+    docker: "chrisamiller/annotsv-slim:2.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

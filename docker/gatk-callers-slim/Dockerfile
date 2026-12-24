@@ -10,7 +10,7 @@
 #
 # There is no /gatk/gatk on purpose, so that every caller names its version.
 #
-# Build:  docker build --platform linux/amd64 -t gatk-callers-slim:1.0 docker/gatk-callers-slim
+# Build:  docker build --platform linux/amd64 -t chrisamiller/gatk-callers-slim:0.1 docker/gatk-callers-slim
 
 FROM broadinstitute/gatk:4.1.2.0@sha256:c0f45677e9af6bba65e7234c33a7447f615febd1217e80ea2231fab69bb350a0 AS v4120
 FROM broadinstitute/gatk:4.1.8.1@sha256:8051adab0ff725e7e9c2af5997680346f3c3799b2df3785dd51d4abdd3da747b AS v4181

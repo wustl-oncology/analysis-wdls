@@ -30,7 +30,7 @@ task docmGatkHaplotypeCaller {
     preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{memory_gb}GB"
-    docker: "broadinstitute/gatk:4.1.2.0"
+    docker: "chrisamiller/gatk-callers-slim:0.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 
@@ -40,7 +40,7 @@ task docmGatkHaplotypeCaller {
     # Extracting the docm regions with a 100bp flanking region on both directions
     zcat ~{docm_vcf} | grep ^chr | awk '{FS = "\t";OFS = "\t";print $1,$2-100,$2+100,"+",$1"_"$2-100"_"$2+100}' >> docm.interval_list
 
-    /gatk/gatk HaplotypeCaller --java-options "-Xmx~{jvm_mem_gb}g" -R "~{reference}" \
+    /opt/gatk-4.1.2.0/gatk HaplotypeCaller --java-options "-Xmx~{jvm_mem_gb}g" -R "~{reference}" \
     -I ~{bam} ~{if defined(normal_bam) then "-I ~{normal_bam}" else ""} \
     --alleles ~{docm_vcf} \
     -L docm.interval_list \
