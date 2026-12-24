@@ -57,15 +57,23 @@ task sequenceAlignAndTag {
     TRIMMING_ADAPTERS=~{if defined(trimming) then "~{select_first([trimming]).adapters}" else ""}
     TRIMMING_ADAPTER_MIN_OVERLAP=~{if defined(trimming) then "~{select_first([trimming]).min_overlap}" else ""}
 
+    # The bwa-mem2 launcher picks the AVX512 build on any CPU that has AVX512, but that build
+    # only starts on Intel CPUs. The AVX2 build also runs on AMD, and gives the same alignments.
+    BWA=/usr/local/bin/bwa-mem2
+    if ! "$BWA" version > /dev/null 2>&1; then
+        BWA=/usr/local/bin/bwa-mem2.avx2
+        echo "bwa-mem2 does not start on this CPU, using $BWA" >&2
+    fi
+
     function bwa_blast_view () {
-        /usr/local/bin/bwa-mem2 mem -K 100000000 -t ~{bwa_cores} -Y -p -R "$READGROUP" "$REFERENCE" /dev/stdin \
+        "$BWA" mem -K 100000000 -t ~{bwa_cores} -Y -p -R "$READGROUP" "$REFERENCE" /dev/stdin \
             | /usr/local/bin/samblaster -a --addMateTags \
             | /opt/samtools/bin/samtools view -@ ~{samtools_cores} -b -S /dev/stdin
     }
 
     if [[ "$MODE" == "fastq" ]]; then
         if [[ "$RUN_TRIMMING" == "false" ]]; then
-            /usr/local/bin/bwa-mem2 mem -K 100000000 -t ~{bwa_cores} -Y -R "$READGROUP" "$REFERENCE" $FASTQ1 $FASTQ2 \
+            "$BWA" mem -K 100000000 -t ~{bwa_cores} -Y -R "$READGROUP" "$REFERENCE" $FASTQ1 $FASTQ2 \
                 | /usr/local/bin/samblaster -a --addMateTags \
                 | /opt/samtools/bin/samtools view -@ ~{samtools_cores} -b -S /dev/stdin > "~{outname}"
         else
