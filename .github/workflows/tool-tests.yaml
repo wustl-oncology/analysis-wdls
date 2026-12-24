@@ -72,6 +72,8 @@ jobs:
     name: tier1 (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v4
+      - name: Show CPU  # it varies between runners, and bwa-mem2 and flexbar depend on it
+        run: lscpu
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL

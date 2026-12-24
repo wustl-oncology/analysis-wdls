@@ -66,6 +66,7 @@ def test_sequence_align_and_tag_fastq_trimming(tmp_path):
         unaligned={"sequence": {"fastq1": str(fq1), "fastq2": str(fq2)},
                    "readgroup": "@RG\\tID:rg1\\tSM:tumor\\tLB:lib1\\tPL:Illumina"},
         trimming={"adapters": str(TEST_INPUTS / "misc/adapters.fa"), "min_overlap": 7},
+        timeout=600,  # this has hung in CI, so stop it early
     )
     bam = out["aligned_bam"]
     assert_bam(bam)
