@@ -5,14 +5,16 @@ task biscuitPileup {
     File bam
     File reference
     File reference_fai
+    Int cores = 4
+    Int memory_gb = 48
+    Int preemptible_tries = 1
   }
-  Int cores = 4
 
   Int space_needed_gb = 10 + round(2*size([bam, reference], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "48GB"
+    memory: "~{memory_gb}GB"
     cpu: cores
     docker: "mgibio/biscuit:0.3.8"
     disks: "local-disk ~{space_needed_gb} SSD"

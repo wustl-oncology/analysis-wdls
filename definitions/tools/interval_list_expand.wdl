@@ -4,11 +4,12 @@ task intervalListExpand {
   input {
     File interval_list
     Int roi_padding
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(interval_list, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "4GB"
     docker: "broadinstitute/picard:2.23.6"

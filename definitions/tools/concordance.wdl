@@ -10,14 +10,16 @@ task concordance {
 
     Array[File] bams
     Array[File] bais
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
    Int space_needed_gb = 10 + round(size(flatten([[vcf, reference, reference_fai, reference_dict], bams, bais]), "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     cpu: 1
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 10
     docker: "brentp/somalier:v0.2.19"
     disks: "local-disk ~{space_needed_gb} SSD"

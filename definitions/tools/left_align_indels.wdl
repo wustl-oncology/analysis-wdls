@@ -10,14 +10,17 @@ task leftAlignIndels {
     File bam_bai
 
     String output_bam_basename = "left_align_indels"
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([bam, bam_bai], "GB")*3 + size([reference, reference_fai, reference_dict], "GB"))
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "broadinstitute/gatk:4.6.1.0"
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -26,7 +29,7 @@ task leftAlignIndels {
   String outfile_bam_bai = "~{output_bam_basename}.bai"
 
   command <<<
-    /gatk/gatk --java-options -Xmx6g LeftAlignIndels -O ~{outfile_bam} \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g LeftAlignIndels -O ~{outfile_bam} \
     -R ~{reference} \
     -I ~{bam} \
     --create-output-bam-index

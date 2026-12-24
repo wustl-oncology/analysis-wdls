@@ -16,9 +16,11 @@ task hisat2Align {
     String read_group_id
     Array[String] read_group_fields
     String strand = "unstranded"  # [first, second, unstranded]
+    Int cores = 16
+    Int memory_gb = 32
+    Int preemptible_tries = 1
   }
 
-  Int cores = 16
   Float fastq_size_gb = size([fastq1, fastq2], "GB")
   Float reference_size_gb = size([
     reference_index_1ht2,
@@ -31,10 +33,11 @@ task hisat2Align {
     reference_index_8ht2
   ], "GB")
   Int space_needed_gb = 10 + round(5*fastq_size_gb + reference_size_gb)
+  Int sort_mem_gb = if memory_gb > 3 then memory_gb / 4 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "32GB"
+    memory: "~{memory_gb}GB"
     cpu: cores
     bootDiskSizeGb: space_needed_gb
     docker: "mgibio/hisat2-sambamba:0.1"
@@ -58,7 +61,7 @@ task hisat2Align {
             -2 ~{fastq2} \
             -p ~{cores} --dta \
         | /usr/local/bin/sambamba view -S -f bam -l 0 /dev/stdin \
-        | /usr/local/bin/sambamba sort -t ~{cores} -m 8G -o ~{outfile} /dev/stdin
+        | /usr/local/bin/sambamba sort -t ~{cores} -m ~{sort_mem_gb}G -o ~{outfile} /dev/stdin
   >>>
 
   output {

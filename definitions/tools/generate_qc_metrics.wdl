@@ -6,13 +6,15 @@ task generateQcMetrics {
     File refFlat
     File? ribosomal_intervals
     String strand = "unstranded"  # [first, second, unstranded]
+    Int memory_gb = 18
   }
 
   Int space_needed_gb = 10 + round(size([bam, refFlat, ribosomal_intervals], "GB"))
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
     preemptible: 0
     maxRetries: 2
-    memory: "18GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/rnaseq:1.0.0"
     cpu: 1
     disks: "local-disk ~{space_needed_gb} SSD"
@@ -26,7 +28,7 @@ task generateQcMetrics {
     "unstranded": "NONE"
   }
   command <<<
-    /usr/bin/java -Xmx16g -jar /opt/picard/picard.jar CollectRnaSeqMetrics \
+    /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /opt/picard/picard.jar CollectRnaSeqMetrics \
     O=rna_metrics.txt CHART=rna_coverage_by_transcript_position.pdf REF_FLAT=~{refFlat} \
     ~{if (defined(ribosomal_intervals)) then "RIBOSOMAL_INTERVALS=~{select_first([ribosomal_intervals])}" else ""} \
     STRAND=~{strandness[strand]} I=~{bam}

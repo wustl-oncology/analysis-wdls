@@ -9,6 +9,8 @@ task variantsToTable {
     File vcf_tbi
     Array[String] fields = ["CHROM", "POS", "ID", "REF", "ALT", "set"]
     Array[String] genotype_fields = ["GT", "AD", "DP", "AF"]
+    Int memory_gb = 6
+    Int preemptible_tries = 1
   }
 
   parameter_meta {
@@ -19,10 +21,11 @@ task variantsToTable {
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Float vcf_size = size([vcf, vcf_tbi], "GB")
   Int space_needed_gb = 10 + round(vcf_size*2 + reference_size)
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "6GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     docker: "broadinstitute/gatk:4.1.8.1"
     disks: "local-disk ~{space_needed_gb} SSD"
@@ -30,7 +33,7 @@ task variantsToTable {
 
   String outfile = "variants.tsv"
   command <<<
-    /gatk/gatk --java-options -Xmx4g VariantsToTable -O ~{outfile} \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g VariantsToTable -O ~{outfile} \
     -R ~{reference} --variant ~{vcf} \
     ~{sep=" " prefix("-F ", fields)} ~{sep=" " prefix("-GF ", genotype_fields)}
   >>>

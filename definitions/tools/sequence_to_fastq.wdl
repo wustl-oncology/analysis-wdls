@@ -8,14 +8,17 @@ task sequenceToFastq {
     File? fastq1
     File? fastq2
     Boolean unzip_fastqs = false
+    Int memory_gb = 16
+    Int preemptible_tries = 1
   }
 
   Int compression_multiplier = if unzip_fastqs then 10 else 1
   Int space_needed_gb = 10 + ceil(2*compression_multiplier*size([bam, fastq1, fastq2], "GB"))
+  Int jvm_mem_gb = if memory_gb > 4 then 4 else (if memory_gb > 1 then memory_gb - 1 else 1)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     docker: "broadinstitute/picard:2.23.6"
     disks: "local-disk ~{space_needed_gb} SSD"
@@ -66,7 +69,7 @@ task sequenceToFastq {
     else # then
         ##run samtofastq here, dumping to the same filenames
         ## input file is $BAM
-        /usr/bin/java -Xmx4g -jar /usr/picard/picard.jar SamToFastq I="$BAM" INCLUDE_NON_PF_READS=true F=$OUTDIR/read1.fastq F2=$OUTDIR/read2.fastq VALIDATION_STRINGENCY=SILENT
+        /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /usr/picard/picard.jar SamToFastq I="$BAM" INCLUDE_NON_PF_READS=true F=$OUTDIR/read1.fastq F2=$OUTDIR/read2.fastq VALIDATION_STRINGENCY=SILENT
     fi
   >>>
 

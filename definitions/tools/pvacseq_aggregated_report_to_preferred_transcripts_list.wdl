@@ -3,14 +3,16 @@ version 1.0
 task pvacseqAggregatedReportToPreferredTranscriptsList {
   input {
     File pvacseq_aggregated_report
+    Int memory_gb = 16
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([pvacseq_aggregated_report], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "python:3.11"
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

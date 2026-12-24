@@ -14,18 +14,20 @@ task pindel {
     String normal_sample_name
     String? chromosome
     Int insert_size = 400
+    Int cores = 4
+    Int memory_gb = 16
+    Int preemptible_tries = 1
   }
 
-  Int cores = 4
   Int space_needed_gb = 10 + round(size([reference, reference_fai, reference_dict, normal_bam, normal_bam_bai, tumor_bam, tumor_bam_bai, region_file], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     bootDiskSizeGb: 100
     cpu: cores
     disks: "local-disk ~{space_needed_gb} SSD"
     docker: "mgibio/cle:v1.4.2"
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
   }
 
   command <<<

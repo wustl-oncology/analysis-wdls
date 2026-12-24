@@ -4,11 +4,12 @@ task filterVcfCodingVariant {
   input {
     File vcf
     String? coding_filter
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size(vcf, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "4GB"
     docker: "mgibio/vep_helper-cwl:vep_113.3_v1"

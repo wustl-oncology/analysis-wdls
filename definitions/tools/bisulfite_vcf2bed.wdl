@@ -6,14 +6,16 @@ task bisulfiteVcf2bed {
     File reference
     File reference_fai
     Boolean assay_non_cpg_sites
+    Int memory_gb = 16
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([vcf, reference], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/biscuit:0.3.8"
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
     cpu: 2
     disks: "local-disk ~{space_needed_gb} SSD"
     bootDiskSizeGb: space_needed_gb

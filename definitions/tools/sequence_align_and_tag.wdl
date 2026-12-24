@@ -13,25 +13,27 @@ task sequenceAlignAndTag {
     File reference_bwt
     File reference_pac
     File reference_0123
+    # 24 bwa cores + 1 for samblaster + 2 for samtools view
+    Int cores = 27
+    # mem values tested on a 60x WGS bam with up to 30 cores. Lower values would
+    # be fine for exome if we ever want to optimize to that extent
+    # Mem does not seem to be as dependent on # of cores as I expected
+    Int memory_gb = 76
+    Int preemptible_tries = 1
   }
 
   # Disk space
   Float data_size = size([unaligned.sequence.bam, unaligned.sequence.fastq1, unaligned.sequence.fastq2], "GB")
   Float reference_size = size([reference, reference_alt, reference_amb, reference_ann, reference_bwt, reference_pac, reference_0123], "GB")
   Int space_needed_gb = 10 + ceil(5*data_size + reference_size)
-  # CPU |  Memory / RAM
-  #24 bwa cores + 1 for samblaster + 2 for samtools view
-  Int cores = 27 
-  # mem values tested on a 60x WGS bam with up to 30 cores. Lower values would 
-  # be fine for exome if we ever want to optimize to that extent
-  # Mem does not seem to be as dependent on # of cores as I expected
-  Int instance_memory_gb = 76 
-  Int jvm_memory_gb = 4
+  Int bwa_cores = if cores > 3 then cores - 3 else 1
+  Int samtools_cores = if cores > 2 then 2 else 1
+  Int jvm_mem_gb = if memory_gb >= 16 then 4 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/alignment_helper-cwl:2.2.1"
-    memory: "~{instance_memory_gb}GB"
+    memory: "~{memory_gb}GB"
     cpu: cores
     bootDiskSizeGb: space_needed_gb
     disks: "local-disk ~{space_needed_gb} SSD"
@@ -56,16 +58,16 @@ task sequenceAlignAndTag {
     TRIMMING_ADAPTER_MIN_OVERLAP=~{if defined(trimming) then "~{select_first([trimming]).min_overlap}" else ""}
 
     function bwa_blast_view () {
-        /usr/local/bin/bwa-mem2 mem -K 100000000 -t ~{cores-3} -Y -p -R "$READGROUP" "$REFERENCE" /dev/stdin \
+        /usr/local/bin/bwa-mem2 mem -K 100000000 -t ~{bwa_cores} -Y -p -R "$READGROUP" "$REFERENCE" /dev/stdin \
             | /usr/local/bin/samblaster -a --addMateTags \
-            | /opt/samtools/bin/samtools view -@ 2 -b -S /dev/stdin
+            | /opt/samtools/bin/samtools view -@ ~{samtools_cores} -b -S /dev/stdin
     }
 
     if [[ "$MODE" == "fastq" ]]; then
         if [[ "$RUN_TRIMMING" == "false" ]]; then
-            /usr/local/bin/bwa-mem2 mem -K 100000000 -t ~{cores-3} -Y -R "$READGROUP" "$REFERENCE" $FASTQ1 $FASTQ2 \
+            /usr/local/bin/bwa-mem2 mem -K 100000000 -t ~{bwa_cores} -Y -R "$READGROUP" "$REFERENCE" $FASTQ1 $FASTQ2 \
                 | /usr/local/bin/samblaster -a --addMateTags \
-                | /opt/samtools/bin/samtools view -@ 2 -b -S /dev/stdin > "~{outname}"
+                | /opt/samtools/bin/samtools view -@ ~{samtools_cores} -b -S /dev/stdin > "~{outname}"
         else
             /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads "$FASTQ1" --reads2 "$FASTQ2" --adapter-trim-end RIGHT --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
                 | bwa_blast_view > "~{outname}"
@@ -73,10 +75,10 @@ task sequenceAlignAndTag {
     fi
     if [[ "$MODE" == "bam" ]]; then
         if [[ "$RUN_TRIMMING" == "false" ]]; then
-            /usr/bin/java -Xmx~{jvm_memory_gb}g -jar /opt/picard/picard.jar SamToFastq I=$BAM INTERLEAVE=true INCLUDE_NON_PF_READS=true FASTQ=/dev/stdout \
+            /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /opt/picard/picard.jar SamToFastq I=$BAM INTERLEAVE=true INCLUDE_NON_PF_READS=true FASTQ=/dev/stdout \
                 | bwa_blast_view > "~{outname}"
         else
-            /usr/bin/java -Xmx~{jvm_memory_gb}g -jar /opt/picard/picard.jar SamToFastq I=$BAM INTERLEAVE=true INCLUDE_NON_PF_READS=true FASTQ=/dev/stdout \
+            /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /opt/picard/picard.jar SamToFastq I=$BAM INTERLEAVE=true INCLUDE_NON_PF_READS=true FASTQ=/dev/stdout \
                 | /opt/flexbar/flexbar --adapters "$TRIMMING_ADAPTERS" --reads - --interleaved --adapter-trim-end RIGHT --adapter-min-overlap "$TRIMMING_ADAPTER_MIN_OVERLAP" --adapter-error-rate 0.1 --max-uncalled 300 --stdout-reads \
                 | bwa_blast_view > "~{outname}"
         fi

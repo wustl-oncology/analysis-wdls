@@ -7,15 +7,17 @@ task filterVcfMapq0 {
     File tumor_bam_bai
     String sample_name
     Float threshold
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Float bam_size = size([tumor_bam, tumor_bam_bai], "GB")
   Int space_needed_gb = 10 + round(bam_size + 2*size(vcf, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/mapq0-filter:v0.5.4"
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 10
     disks: "local-disk ~{space_needed_gb} SSD"
   }

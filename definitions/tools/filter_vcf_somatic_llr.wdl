@@ -8,11 +8,12 @@ task filterVcfSomaticLlr {
     Float threshold = 5
     Float tumor_purity = 1
     Float normal_contamination_rate = 0
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(vcf, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/somatic-llr-filter:v0.4.3"
     memory: "4GB"

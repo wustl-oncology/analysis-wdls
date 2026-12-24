@@ -5,11 +5,12 @@ task verifyBamId {
     File vcf
     File bam
     File bam_bai
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([bam, bam_bai, vcf], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/verify_bam_id-cwl:1.1.3"
     memory: "4GB"

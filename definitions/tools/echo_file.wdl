@@ -1,10 +1,12 @@
 version 1.0
 
 task echoFile {
-  input {}
+  input {
+    Int preemptible_tries = 1
+  }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "ubuntu:bionic"
   }

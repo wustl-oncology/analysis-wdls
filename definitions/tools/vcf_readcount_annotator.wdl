@@ -7,11 +7,12 @@ task vcfReadcountAnnotator {
     String data_type  # one of [DNA, RNA]
     String? variant_type  # one of [snv, indel, all]
     String? sample_name
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(vcf, "GB")*2 + size(bam_readcount_tsv, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "griffithlab/vatools:6.0.1"
     memory: "4GB"

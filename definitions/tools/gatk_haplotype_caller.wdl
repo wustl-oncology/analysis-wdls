@@ -17,16 +17,19 @@ task gatkHaplotypeCaller {
     Int? ploidy
     String? read_filter
     String output_file_name
+    Int memory_gb = 18
+    Int preemptible_tries = 1
   }
 
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Float bam_size = size([bam, bai], "GB")
   Float vcf_size = size([dbsnp_vcf, dbsnp_vcf_tbi], "GB")
   Int space_needed_gb = 10 + round(reference_size + 2*bam_size + vcf_size)
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "18GB"
+    memory: "~{memory_gb}GB"
     docker: "broadinstitute/gatk:4.1.8.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -43,7 +46,7 @@ task gatkHaplotypeCaller {
     fi
 
     # do the task itself
-    /gatk/gatk --java-options -Xmx16g HaplotypeCaller \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g HaplotypeCaller \
     -R ~{reference} \
     -I ~{basename(bam)} \
     -ERC ~{emit_reference_confidence} \

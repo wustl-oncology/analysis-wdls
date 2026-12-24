@@ -8,13 +8,15 @@ task cnvnator {
     File reference
     File reference_fai
     String sample_name
+    Int memory_gb = 20
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/cnvnator-cwl:0.4"
-    memory: "20GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 10
   }
 

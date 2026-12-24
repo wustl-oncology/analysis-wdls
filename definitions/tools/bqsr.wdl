@@ -153,22 +153,24 @@ task bqsr {
     Array[File] known_sites_tbi
     Array[String] intervals
     Int preemptible_tries
+    Int memory_gb = 6
   }
   Float bam_size = size([bam, bam_bai], "GB")
   Float known_sites_size = size(known_sites, "GB") + size(known_sites_tbi, "GB")
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Int space_needed_gb = 10 + round(known_sites_size  + bam_size + reference_size)
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
     maxRetries: 2
     docker: "broadinstitute/gatk:4.1.8.1"
-    memory: "6GB"
+    memory: "~{memory_gb}GB"
     disks: "local-disk ~{space_needed_gb} SSD"
     preemptible: preemptible_tries
   }
 
   String outfile = "bqsr.table"
  command { 
-    /gatk/gatk --java-options -Xmx4g BaseRecalibrator \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g BaseRecalibrator \
     -O ~{outfile} \
     -L ~{sep=" -L " intervals} \
     -R ~{reference} \
@@ -217,19 +219,21 @@ task applyBqsr {
     String output_name = "bqsr"
     Array[String] intervals
     Int preemptible_tries
+    Int memory_gb = 18
   }
 
   Int space_needed_gb = 10 + round(size([bqsr_table, reference, reference_fai, reference_dict], "GB") + size([bam, bam_bai], "GB") * 2)
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
     preemptible: 1
     maxRetries: 2
     docker: "broadinstitute/gatk:4.1.8.1"
-    memory: "18GB"
+    memory: "~{memory_gb}GB"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 
   command <<<
-    /gatk/gatk --java-options -Xmx16g ApplyBQSR \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g ApplyBQSR \
     -O ~{output_name}.bam \
     -L ~{sep=" -L " intervals} \
     ~{sep=" " prefix("--static-quantized-quals ", [10, 20, 30])} \

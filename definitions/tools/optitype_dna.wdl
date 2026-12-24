@@ -9,11 +9,12 @@ task optitypeDna {
     File reference_fai
     Int threads = 8
     Int mem = 50
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(5*size([cram, cram_crai, reference, reference_fai], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{mem}GB"
     cpu: threads 

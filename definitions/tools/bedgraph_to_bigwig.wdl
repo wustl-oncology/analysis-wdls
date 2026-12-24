@@ -4,14 +4,16 @@ task bedgraphToBigwig {
   input {
     Array[File] methylation_bedgraph
     File reference_sizes
+    Int memory_gb = 32
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(methylation_bedgraph, "GB") + size(reference_sizes, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/bisulfite:v1.4"
-    memory: "32GB"
+    memory: "~{memory_gb}GB"
     cpu: 1
     disks: "local-disk ~{space_needed_gb} SSD"
   }

@@ -12,6 +12,8 @@ task docmGatkHaplotypeCaller {
     File docm_vcf
     File docm_vcf_tbi
     File interval_list
+    Int memory_gb = 9
+    Int preemptible_tries = 1
   }
 
   parameter_meta {
@@ -23,10 +25,11 @@ task docmGatkHaplotypeCaller {
 
   Float copied_size = size([docm_vcf, interval_list], "GB")
   Int space_needed_gb = 10 + round(copied_size*3 + size([reference, reference_fai, reference_dict, normal_bam, normal_bam_bai, bam, bam_bai, docm_vcf_tbi], "GB"))
+  Int jvm_mem_gb = if memory_gb > 1 then memory_gb - 1 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "9GB"
+    memory: "~{memory_gb}GB"
     docker: "broadinstitute/gatk:4.1.2.0"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -37,7 +40,7 @@ task docmGatkHaplotypeCaller {
     # Extracting the docm regions with a 100bp flanking region on both directions
     zcat ~{docm_vcf} | grep ^chr | awk '{FS = "\t";OFS = "\t";print $1,$2-100,$2+100,"+",$1"_"$2-100"_"$2+100}' >> docm.interval_list
 
-    /gatk/gatk HaplotypeCaller --java-options "-Xmx8g" -R "~{reference}" \
+    /gatk/gatk HaplotypeCaller --java-options "-Xmx~{jvm_mem_gb}g" -R "~{reference}" \
     -I ~{bam} ~{if defined(normal_bam) then "-I ~{normal_bam}" else ""} \
     --alleles ~{docm_vcf} \
     -L docm.interval_list \

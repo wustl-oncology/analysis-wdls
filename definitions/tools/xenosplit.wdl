@@ -4,12 +4,14 @@ task xenosplit {
   input {
     File graftbam
     File hostbam
+    Int memory_gb = 20
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "20GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 100
     docker: "mgibio/xenosplit:0.5"
   }

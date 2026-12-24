@@ -6,13 +6,15 @@ task annotsv {
     File input_vcf
     String output_tsv_name = "AnnotSV.tsv"
     Array[File] snps_vcf
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(snps_vcf, "GB") + size(input_vcf, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/annotsv-cwl:2.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

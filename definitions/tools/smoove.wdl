@@ -8,15 +8,17 @@ task smoove {
     File reference_fai
     File reference_dict
     File? exclude_regions
+    Int cores = 4
+    Int memory_gb = 20
+    Int preemptible_tries = 1
   }
 
-  Int cores = 4
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Int space_needed_gb = 10 + round(2*(size(bams, "GB") + reference_size))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "20GB"
+    memory: "~{memory_gb}GB"
     cpu: cores
     bootDiskSizeGb: 10
     docker: "brentp/smoove:v0.2.7"

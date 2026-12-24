@@ -38,6 +38,8 @@ task pvacfuse {
     String? netmhciipan_version # enum [4.3, 4.2, 4.1, 4.0]
     File? reference_scores_zip
     Boolean use_normalized_percentiles = false
+    Int memory_gb = 32
+    Int preemptible_tries = 1
   }
 
   Float input_size = 3*size([input_fusions_zip], "GB")
@@ -45,10 +47,10 @@ task pvacfuse {
   Int space_needed_gb = 10 + round(input_size + reference_scores_size)
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "griffithlab/pvactools:7.1.7"
-    memory: "32GB"
+    memory: "~{memory_gb}GB"
     cpu: n_threads
     disks: "local-disk ~{space_needed_gb} SSD"
     bootDiskSizeGb: 50

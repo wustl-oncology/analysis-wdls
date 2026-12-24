@@ -5,12 +5,13 @@ task unalignedSeqFdaStats {
     Array[File] files
     String output_name = basename(files[0])
     String suffix = ""
+    Int memory_gb = 8
   }
 
   Int space_needed_gb = 15 + ceil(size(files, "GB"))
   runtime {
     preemptible: 0
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/samtools-cwl:1.16.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

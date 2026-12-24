@@ -7,13 +7,15 @@ task cnvkitVcfExport {
     Boolean male_reference = false
     File? cnr_file
     String output_name
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size([cns_file, cnr_file], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/cnvkit:0.9.9"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

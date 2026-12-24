@@ -4,11 +4,12 @@ task transcriptToGene {
   input {
     File gene_transcript_lookup_table
     File transcript_table_h5
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([transcript_table_h5, gene_transcript_lookup_table], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "2GB"
     cpu: 1
