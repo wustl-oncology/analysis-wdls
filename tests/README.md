@@ -189,14 +189,27 @@ pass `preemptible_tries=0`. `applyBqsr` in `bqsr.wdl` ignores it and asks for a 
 - `.github/workflows/tool-tests-nightly.yaml` runs tier 2, plus a few tools on Cromwell.
 
 Both get `test_inputs/` from the archive that `tests/data/bundle.json` names, and do nothing except
-warn while its `url` is empty. To publish new data:
+warn while its `url` is empty. The first job downloads the archive (about 390 MB), checks its sha256
+and unpacks it into GitHub's cache. The test jobs restore it from there, so the archive is downloaded
+again only when the data changes or the cache has expired.
+
+The archive lives in `gs://leylab_public/analysis-wdls-test-data/`. The runners download it without
+logging in, so it must be publicly readable. To publish new data:
 
 ```bash
 python3 tests/data/bundle.py pack      # writes tmp/test_inputs.tar.gz and updates the sha256
-# upload the archive somewhere the runners can download it, set "url" in bundle.json, commit
+
+# Put the start of the sha256 in the name, so older commits can still get their own data.
+NAME=test_inputs-$(python3 -c 'import json; print(json.load(open("tests/data/bundle.json"))["sha256"][:8])').tar.gz
+gcloud storage cp --no-clobber tmp/test_inputs.tar.gz gs://leylab_public/analysis-wdls-test-data/$NAME
+
+# This must say 200. A 403 means that the file isn't publicly readable.
+curl -sI https://storage.googleapis.com/leylab_public/analysis-wdls-test-data/$NAME | head -1
 ```
 
-`python3 tests/data/bundle.py fetch` then also fills `test_inputs/` in a fresh clone.
+Then set `url` in `tests/data/bundle.json` to that `https://` address and commit it.
+
+`python3 tests/data/bundle.py fetch` also fills `test_inputs/` in a fresh clone.
 
 ## Layout
 

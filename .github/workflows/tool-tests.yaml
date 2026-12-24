@@ -95,6 +95,11 @@ jobs:
         run: |
           python3 tests/data/check_inputs.py
           pytest -m tier1 -n 3 --dist loadfile -rsxX --durations=20 --junitxml=tier1.xml ${{ matrix.files }}
+      - name: Show disk use
+        if: always()
+        run: |
+          df -h /
+          docker system df
       - name: Collect logs
         if: failure()
         run: |
