@@ -205,14 +205,13 @@ pass `preemptible_tries=0`. `applyBqsr` in `bqsr.wdl` ignores it and asks for a 
 
 ## CI
 
-- `.github/workflows/tool-tests.yaml` runs tier 1 on pull requests that touch the tools or the
-  tests, in seven shards.
-- `.github/workflows/tool-tests-nightly.yaml` runs a few tools on a local Cromwell every night. Tier 2
+- `.github/workflows/tool-tests.yaml` runs on pull requests that touch the tools or the tests. It
+  runs tier 1 with miniwdl, in seven shards, and a few of the same tests on a local Cromwell. Tier 2
   isn't in it, because every tier 2 test still skips for lack of data.
 - `.github/workflows/verify.yaml` checks the syntax of the WDLs, and that `workflows.zip` matches
   `definitions/`. If it doesn't, run `./zip_wdls.sh` and commit the result.
 
-The first two get `test_inputs/` from the archive that `tests/data/bundle.json` names, and keep it in
+The first gets `test_inputs/` from the archive that `tests/data/bundle.json` names, and keeps it in
 GitHub's cache. It is downloaded again only when the data changes or the cache has expired.
 
 The archive lives in `gs://leylab_public/analysis-wdls-test-data/`. The runners download it without

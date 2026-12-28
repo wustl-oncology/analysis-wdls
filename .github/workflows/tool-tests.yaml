@@ -1,4 +1,9 @@
-# Runs the tier 1 tool tests (tests/README.md) with miniwdl.
+# Runs the tier 1 tool tests (tests/README.md) with miniwdl, and a few of them on Cromwell, the engine
+# used in production, with its local Docker backend.
+#
+# There is no job for tier 2 yet. The bundle lacks the data for all of its tests, so they would only
+# skip. Once some can run, add a job with `pytest -m tier2`.
+#
 # Skipped, with a notice, until tests/data/bundle.json has the URL of the test data archive.
 name: Tool tests
 on:
@@ -119,5 +124,72 @@ jobs:
           name: tier1-${{ matrix.shard }}
           path: |
             tier1.xml
+            logs.tar.gz
+          if-no-files-found: ignore
+
+  cromwell:
+    needs: data
+    if: needs.data.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CROMWELL_VERSION: "91"
+      CROMWELL_SHA256: a1378c7b2df9ba8e86a82adff0e2216d44d4b39a338106e4d39a5034cece4731
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r tests/requirements.txt
+          sudo apt-get update -q
+          sudo apt-get install -y -q samtools bcftools tabix
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download Cromwell
+        run: |
+          JAR=tmp/cromwell/cromwell-$CROMWELL_VERSION.jar
+          curl -fsSL --create-dirs -o "$JAR" \
+            "https://github.com/broadinstitute/cromwell/releases/download/$CROMWELL_VERSION/cromwell-$CROMWELL_VERSION.jar"
+          echo "$CROMWELL_SHA256  $JAR" | sha256sum --check
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: test_inputs
+          key: test-inputs-${{ needs.data.outputs.sha256 }}
+      - name: Download the test data  # only if the cache has dropped it since the first job
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python3 tests/data/bundle.py fetch
+      - name: Run tests
+        env:
+          WDL_CROMWELL_TIMEOUT: 3600  # includes the time to pull an image
+        run: |
+          python3 tests/data/check_inputs.py
+          pytest --runner=cromwell -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 --junitxml=cromwell.xml \
+            tests/tools/test_bam_processing.py tests/tools/test_misc.py
+      - name: Show disk use
+        if: always()
+        run: |
+          df -h /
+          docker system df
+      - name: Collect logs
+        if: failure()
+        run: |
+          mkdir -p tmp/wdl_runs  # it's missing if an earlier step failed
+          find tmp/wdl_runs -type f \( -name 'std*' -o -name 'script*' -o -name rc -o -name '*.log' -o -name '*.json' \) \
+            -size -5M -print0 | tar czf logs.tar.gz --null -T -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cromwell
+          path: |
+            cromwell.xml
             logs.tar.gz
           if-no-files-found: ignore
