@@ -44,7 +44,11 @@ def gcs_root():
     """gs://bucket/prefix without a trailing slash, or None to use local Docker."""
     root = os.environ.get("WDL_GCS_ROOT", "").rstrip("/")
     if root and not root.startswith("gs://"):
-        raise ValueError(f"WDL_GCS_ROOT must start with gs://, not {root!r}")
+        raise RuntimeError(f"WDL_GCS_ROOT must start with gs://, not {root!r}")
+    if "_" in root.removeprefix("gs://").partition("/")[0]:
+        # Tasks with localization_optional pass gs:// paths to GATK, which parses them as Java URIs.
+        raise RuntimeError(f"WDL_GCS_ROOT={root}: use a bucket without underscores in its name, "
+                           "as GATK 4.1 can't read gs:// paths in one that has them")
     return root or None
 
 

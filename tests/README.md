@@ -166,6 +166,11 @@ pytest --runner=cromwell -m tier1 tests/tools/test_bam_processing.py    # a smal
 pytest --runner=cromwell -m tier1 -n 16             # then everything
 ```
 
+The bucket's name can't contain underscores, and the runner refuses one that does. `select_variants`,
+`variants_to_table` and `docm_gatk_haplotype_caller` read their inputs straight from `gs://`, and
+GATK 4.1 fails there with `URISyntaxException: Illegal character in hostname`. Production runs of
+these tasks have the same limit.
+
 Leave out `--dist loadfile` on Batch. It would limit the run to one test per file at a time.
 
 Outputs are downloaded to the run directory, so the assertions are the same as with miniwdl. Tests
