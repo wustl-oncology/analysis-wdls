@@ -6,11 +6,12 @@
 # Idempotent: skips any output that already exists. Re-run after deleting a file to rebuild it.
 set -euo pipefail
 
-REF=/storage1/fs1/timley/Active/aml_ppg/analysis/tmp/reference_bundles/human_GRCh38_ens105
-RES=/storage1/fs1/timley/Active/aml_ppg/gms_data/model_data/0f64bc9e533e4126ab37eb8856c33ea6/buildb0e2a988c6a442b8be0136db8f543733/results
+# Both paths are on the WashU cluster. To build from other copies, set REF and RES.
+REF=${REF:-/storage1/fs1/timley/Active/aml_ppg/analysis/tmp/reference_bundles/human_GRCh38_ens105}
+RES=${RES:-/storage1/fs1/timley/Active/aml_ppg/gms_data/model_data/0f64bc9e533e4126ab37eb8856c33ea6/buildb0e2a988c6a442b8be0136db8f543733/results}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=$REPO/test_inputs
-SAMTOOLS=${SAMTOOLS:-$REPO/tmp/conda_hisat2/bin/samtools}
+SAMTOOLS=${SAMTOOLS:-samtools}
 BCFTOOLS=${BCFTOOLS:-bcftools}
 TABIX=${TABIX:-tabix}
 BGZIP=${BGZIP:-bgzip}
@@ -20,7 +21,13 @@ END=8500000
 MAX_READS=${MAX_READS:-1500000}   # per sample, after clipping; pair-consistent subsample above this
 
 log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
-need() { [[ ! -s $1 ]]; }
+# need FILE: true if FILE has to be built. If the build then stops partway, FILE is deleted, so that
+# the next run doesn't mistake a half-written file for a finished one.
+BUILDING=
+need() { if [[ -s $1 ]]; then BUILDING=; return 1; else BUILDING=$1; fi; }
+trap '[[ $? -eq 0 || -z $BUILDING ]] || rm -f "$BUILDING"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
 mkdir -p "$OUT"/{ref,annotation,intervals,bam,vcf,known,cnvkit,readcount,misc,hla,rna}
 
 # ---------------------------------------------------------------- reference

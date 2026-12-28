@@ -8,7 +8,7 @@ tool tasks made from tool-level `workflow wf` wrappers), and records, per tool t
     value when the expression is a constant), and which caller set them;
   - which optional inputs are never set by anyone (so tests leave them at defaults).
 
-Output: tests/tools/call_options.json (or the path given as the first argument).
+Output: tmp/call_options.json (or the path given as the first argument).
 
 Usage:
     tmp/conda_miniwdl/bin/python tests/scripts/extract_call_options.py [out.json]
@@ -57,7 +57,7 @@ def walk_calls(body):
 
 
 def main():
-    out_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "tests", "tools", "call_options.json")
+    out_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "tmp", "call_options.json")
     result = {}
     # Signatures of every tool task.
     for path in sorted(glob.glob(os.path.join(TOOLS, "*.wdl"))):

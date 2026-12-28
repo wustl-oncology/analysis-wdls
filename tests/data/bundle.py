@@ -48,6 +48,8 @@ def fetch():
     pin = json.load(open(PIN))
     if not pin["url"]:
         sys.exit(f"no url in {PIN}")
+    if not pin["url"].startswith("https://"):
+        sys.exit(f"the url in {PIN} must start with https://")
     if os.path.exists(os.path.join(REPO, "test_inputs")):
         sys.exit("test_inputs/ already exists; move it away first")
     with tempfile.TemporaryDirectory(dir=REPO) as tmp:
@@ -56,7 +58,8 @@ def fetch():
         if sha256(archive) != pin["sha256"]:
             sys.exit(f"{pin['url']} does not match the sha256 in {PIN}")
         with tarfile.open(archive) as tar:
-            tar.extractall(tmp, filter="data")
+            # Older Pythons, such as the one that comes with macOS, have no extraction filters.
+            tar.extractall(tmp, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
         os.rename(os.path.join(tmp, "test_inputs"), os.path.join(REPO, "test_inputs"))
 
 

@@ -2,14 +2,14 @@
 """Write hand-crafted SV fixtures on the mini reference (chr17:1-8.5Mb).
 
 These are SYNTHETIC records in the shape each caller emits, so the SV filter, merge and
-annotation tools have something to parse. Output (bgzipped + tabix'd if tools exist):
+annotation tools have something to parse. Output (bgzipped and indexed with $BGZIP and $TABIX, or bgzip and tabix from PATH):
   smoove_like.vcf.gz    INFO SVTYPE/END/SVLEN/SU/PE/SR/AS/AP/RS/RP, FORMAT GT
   cnvnator_like.vcf.gz  INFO SVTYPE/END/SVLEN/natorRD..., FORMAT GT
   cnvkit_like.vcf.gz    INFO SVTYPE/END/SVLEN/FOLD_CHANGE/..., FORMAT GT
   blocklist.bedpe       one pair overlapping the first smoove DEL
 Positions are chosen inside TP53-adjacent exome targets but are not real HCC1395 calls.
 """
-import argparse, os, shutil, subprocess
+import argparse, os, subprocess
 
 SAMPLE = "H_NJ-HCC1395-HCC1395_BL"
 
@@ -48,9 +48,8 @@ def header(contig_len, info_lines, source):
 def write(path, text):
     with open(path, "w") as fh:
         fh.write(text)
-    if shutil.which("bgzip") and shutil.which("tabix"):
-        subprocess.run(["bgzip", "-f", path], check=True)
-        subprocess.run(["tabix", "-f", "-p", "vcf", path + ".gz"], check=True)
+    subprocess.run([os.environ.get("BGZIP", "bgzip"), "-f", path], check=True)
+    subprocess.run([os.environ.get("TABIX", "tabix"), "-f", "-p", "vcf", path + ".gz"], check=True)
 
 
 def main():

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Sanity-check test_inputs/ against manifest.json.
 
-Checks: every manifest file exists with the recorded size; BAM/CRAM pass samtools quickcheck;
+Checks: every manifest file exists with the recorded size and sha256; no other files are there (logs
+and dotfiles aside); BAM/CRAM pass samtools quickcheck;
 every VCF's contigs are in the mini dict; total size is under the budget. Needs samtools and
 bcftools on PATH. Exit status is non-zero on any failure.
 """
 import json, os, subprocess, sys
+
+from bundle import sha256
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test_inputs")
 BUDGET_MB = 500
@@ -20,18 +23,25 @@ def run(cmd):
 
 def main():
     root = os.path.normpath(ROOT)
-    man = json.load(open(os.path.join(root, "manifest.json")))
-    entries = man["files"] if isinstance(man, dict) and "files" in man else man
+    entries = json.load(open(os.path.join(root, "manifest.json")))
     fails, total = [], 0
-    for rel, meta in (entries.items() if isinstance(entries, dict) else ((e["path"], e) for e in entries)):
+    for folder, _, names in os.walk(root):
+        for name in names:
+            rel = os.path.relpath(os.path.join(folder, name), root)
+            # the same exceptions as in build_stage_b.sh, which writes the manifest
+            if rel not in entries and rel != "manifest.json" and not name.endswith(".log") and name[0] != ".":
+                fails.append(f"not in manifest.json: {rel}")
+    for rel, meta in entries.items():
         p = os.path.join(root, rel)
         if not os.path.exists(p):
             fails.append(f"missing: {rel}")
             continue
         size = os.path.getsize(p)
         total += size
-        if "bytes" in meta and meta["bytes"] != size:
+        if meta["bytes"] != size:
             fails.append(f"size changed: {rel} ({meta['bytes']} -> {size})")
+        elif meta["sha256"] != sha256(p):
+            fails.append(f"contents changed: {rel}")
         if rel.endswith((".bam", ".cram")):
             if run(["samtools", "quickcheck", "-u", p]).returncode:
                 fails.append(f"quickcheck failed: {rel}")

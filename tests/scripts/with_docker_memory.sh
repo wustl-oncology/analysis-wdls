@@ -110,7 +110,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
-set_memory "$TEST_GB"
+# Keep a limit that is already higher.
+if is_running && [ "$(current_mib)" -ge $((TEST_GB * 1024)) ]; then
+    :
+else
+    set_memory "$TEST_GB"
+fi
 case $? in
     0) ;;
     2) trap - EXIT; die "stop them, then try again" ;;

@@ -17,15 +17,22 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=$REPO/test_inputs
 TMP=$REPO/tmp
-SAMTOOLS=${SAMTOOLS:-$TMP/conda_hisat2/bin/samtools}
+SAMTOOLS=${SAMTOOLS:-samtools}
+export TABIX=${TABIX:-tabix} BGZIP=${BGZIP:-bgzip}   # make_sv_fixtures.py uses them too
 CHR=chr17
 END=8500000
 DNA_SUB_FRAC=${DNA_SUB_FRAC:-}        # auto-chosen to give ~100k pairs if empty
 RNA_MAX_READS=${RNA_MAX_READS:-400000}
-DOCKER=(docker run --rm --platform linux/amd64 --memory 3g -v "$OUT:$OUT" -w "$OUT")
+DOCKER=(docker run --rm --platform linux/amd64 --memory 3g -u "$(id -u):$(id -g)" -v "$OUT:$OUT" -w "$OUT")
 
 log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
-need() { [[ ! -s $1 ]]; }
+# need FILE: true if FILE has to be built. If the build then stops partway, FILE is deleted, so that
+# the next run doesn't mistake a half-written file for a finished one.
+BUILDING=
+need() { if [[ -s $1 ]]; then BUILDING=; return 1; else BUILDING=$1; fi; }
+trap '[[ $? -eq 0 || -z $BUILDING ]] || rm -f "$BUILDING"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
 
 FA=$OUT/ref/mini.fa
 [[ -s $FA && -s $OUT/ref/mini.dict ]] || { echo "run build_stage_a.sh first" >&2; exit 1; }
@@ -48,8 +55,8 @@ if need "$OUT/ref/hisat2/mini.8.ht2"; then
   : > "$OUT/ref/hisat2/mini"   # the WDL passes the index prefix as its own File
   if ! "${DOCKER[@]}" mgibio/hisat2-sambamba:0.1 \
         /bin/bash -c "hisat2-build -p 2 ref/mini.fa ref/hisat2/mini" > "$OUT/ref/hisat2/build.log" 2>&1; then
-    log "  image hisat2-build failed; using conda hisat2-build"
-    "$TMP/conda_hisat2/bin/hisat2-build" -p 4 "$FA" "$OUT/ref/hisat2/mini" > "$OUT/ref/hisat2/build.log" 2>&1
+    log "  image hisat2-build failed; using hisat2-build from PATH"
+    hisat2-build -p 4 "$FA" "$OUT/ref/hisat2/mini" > "$OUT/ref/hisat2/build.log" 2>&1
   fi
 fi
 
@@ -119,7 +126,6 @@ if [[ -s $RNA_SRC ]] && need "$OUT/rna/rna.bam.bai"; then
   else
     "$SAMTOOLS" sort -o "$OUT/rna/rna.bam" "$OUT/rna/rna.raw.bam"
   fi
-  # Drop reads whose mate was lost (secondary filtering can orphan a mate).
   "$SAMTOOLS" index "$OUT/rna/rna.bam"
   rm -f "$OUT/rna/rna.raw.bam"
 fi
@@ -173,7 +179,10 @@ if [[ -s $OUT/hla/optitype_normal_result.tsv ]] && need "$OUT/hla/alleles_classI
 fi
 
 # ---------------------------------------------------------------- 6. SV fixtures (hand-crafted)
-python3 "$REPO/tests/data/make_sv_fixtures.py" --fai "$FA.fai" --out "$OUT/sv"
+if need "$OUT/sv/blocklist.bedpe"; then   # the last file that it writes
+  log "SV fixtures"
+  python3 "$REPO/tests/data/make_sv_fixtures.py" --fai "$FA.fai" --out "$OUT/sv"
+fi
 
 # ---------------------------------------------------------------- 7. text fixtures
 need "$OUT/text/table.tsv" && printf 'chrom\tpos\tref\talt\tgene\nchr17\t7674220\tC\tT\tTP53\nchr17\t7675088\tC\tT\tTP53\n' > "$OUT/text/table.tsv"
@@ -202,8 +211,6 @@ fi
 
 # ---------------------------------------------------------------- 7c. reduced inputs for slow tools
 # Smaller or region-restricted inputs so the slowest tests stay fast without losing what they check.
-TABIX=${TABIX:-$(dirname "$SAMTOOLS")/tabix}
-BGZIP=${BGZIP:-$(dirname "$SAMTOOLS")/bgzip}
 
 # strelka / manta --callRegions: ~550 kb around TP53 (chr17:7,661,778-7,687,538), so the
 # TP53 hotspot that test_strelka asserts on is inside.
