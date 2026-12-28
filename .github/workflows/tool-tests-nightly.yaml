@@ -1,6 +1,8 @@
-# Two jobs that are too slow or too narrow for every pull request:
-#   tier2     tools that need larger data. Each test skips with a reason while its data is missing.
-#   cromwell  a few tools on Cromwell, the engine used in production, with its local Docker backend
+# Runs a few tool tests (tests/README.md) on Cromwell, the engine used in production, with its local
+# Docker backend. That is too slow for every pull request, which tests with miniwdl instead.
+#
+# There is no job for tier 2 yet. The bundle lacks the data for all of its tests, so they would only
+# skip. Once some can run, add a job with `pytest -m tier2`.
 name: Tool tests (nightly)
 on:
   schedule:
@@ -12,46 +14,12 @@ permissions:
 
 env:
   CROMWELL_VERSION: "91"
-  WDL_TASK_TIMEOUT: 3600
+  CROMWELL_SHA256: a1378c7b2df9ba8e86a82adff0e2216d44d4b39a338106e4d39a5034cece4731
 
 jobs:
-  data:
-    runs-on: ubuntu-latest
-    outputs:
-      sha256: ${{ steps.pin.outputs.sha256 }}
-      available: ${{ steps.pin.outputs.available }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: pin
-        run: |
-          echo "sha256=$(jq -r .sha256 tests/data/bundle.json)" >> "$GITHUB_OUTPUT"
-          if [ -n "$(jq -r .url tests/data/bundle.json)" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning file=tests/data/bundle.json::No test data URL, so the tool tests did not run"
-          fi
-      - uses: actions/cache@v4
-        if: steps.pin.outputs.available == 'true'
-        id: cache
-        with:
-          path: test_inputs
-          key: test-inputs-${{ steps.pin.outputs.sha256 }}
-      - if: steps.pin.outputs.available == 'true' && steps.cache.outputs.cache-hit != 'true'
-        run: python3 tests/data/bundle.py fetch
-
-  test:
-    needs: data
-    if: needs.data.outputs.available == 'true'
+  cromwell:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {job: tier2, args: "-m tier2"}
-          - {job: cromwell, args: "--runner=cromwell -m tier1 tests/tools/test_bam_processing.py tests/tools/test_misc.py"}
-    name: ${{ matrix.job }}
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -61,29 +29,47 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: |
-          pip install miniwdl==1.16.0 pytest pytest-xdist requests
+          pip install -r tests/requirements.txt
           sudo apt-get update -q
           sudo apt-get install -y -q samtools bcftools tabix
       - uses: actions/setup-java@v4
-        if: matrix.job == 'cromwell'
         with:
           distribution: temurin
           java-version: "17"
       - name: Download Cromwell
-        if: matrix.job == 'cromwell'
         run: |
-          curl -fsSL --create-dirs -o "tmp/cromwell/cromwell-$CROMWELL_VERSION.jar" \
+          JAR=tmp/cromwell/cromwell-$CROMWELL_VERSION.jar
+          curl -fsSL --create-dirs -o "$JAR" \
             "https://github.com/broadinstitute/cromwell/releases/download/$CROMWELL_VERSION/cromwell-$CROMWELL_VERSION.jar"
-      - uses: actions/cache/restore@v4
+          echo "$CROMWELL_SHA256  $JAR" | sha256sum --check
+      - id: pin
+        run: echo "sha256=$(jq -r .sha256 tests/data/bundle.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: cache
         with:
           path: test_inputs
-          key: test-inputs-${{ needs.data.outputs.sha256 }}
-          fail-on-cache-miss: true
+          key: test-inputs-${{ steps.pin.outputs.sha256 }}
+      - name: Download the test data
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python3 tests/data/bundle.py fetch
       - name: Run tests
-        run: pytest ${{ matrix.args }} -rsxX --durations=20 --junitxml=results.xml
+        env:
+          WDL_CROMWELL_TIMEOUT: 3600  # includes the time to pull an image
+        run: |
+          python3 tests/data/check_inputs.py
+          pytest --runner=cromwell -m tier1 -rsxX --durations=20 --junitxml=results.xml \
+            tests/tools/test_bam_processing.py tests/tools/test_misc.py
+      - name: Collect logs
+        if: failure()
+        run: |
+          mkdir -p tmp/wdl_runs  # it's missing if an earlier step failed
+          find tmp/wdl_runs -type f \( -name 'std*' -o -name 'script*' -o -name rc -o -name '*.log' -o -name '*.json' \) \
+            -size -5M -print0 | tar czf logs.tar.gz --null -T -
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nightly-${{ matrix.job }}
-          path: results.xml
+          name: nightly-cromwell
+          path: |
+            results.xml
+            logs.tar.gz
           if-no-files-found: ignore

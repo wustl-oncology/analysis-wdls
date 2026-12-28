@@ -7,6 +7,7 @@ on:
       - definitions/tools/**
       - definitions/types.wdl
       - tests/**
+      - '!tests/**/*.md'
       - pytest.ini
       - .github/workflows/tool-tests.yaml
   push:
@@ -15,6 +16,7 @@ on:
       - definitions/tools/**
       - definitions/types.wdl
       - tests/**
+      - '!tests/**/*.md'
       - pytest.ini
       - .github/workflows/tool-tests.yaml
   workflow_dispatch:
@@ -37,7 +39,7 @@ jobs:
       - id: pin
         run: |
           echo "sha256=$(jq -r .sha256 tests/data/bundle.json)" >> "$GITHUB_OUTPUT"
-          if [ -n "$(jq -r .url tests/data/bundle.json)" ]; then
+          if [ -n "$(jq -r '.url // ""' tests/data/bundle.json)" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
@@ -83,20 +85,23 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: |
-          pip install miniwdl==1.16.0 pytest pytest-xdist
+          pip install -r tests/requirements.txt
           sudo apt-get update -q
           sudo apt-get install -y -q samtools bcftools tabix
       - uses: actions/cache/restore@v4
+        id: cache
         with:
           path: test_inputs
           key: test-inputs-${{ needs.data.outputs.sha256 }}
-          fail-on-cache-miss: true
-      - name: Run tests
+      - name: Download the test data  # only if the cache has dropped it since the first job
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python3 tests/data/bundle.py fetch
+      - name: Run tests  # two at a time, as each task gets 2 of the runner's 4 CPUs
         env:
           WDL_TASK_TIMEOUT: 1800  # includes the time to pull an image
         run: |
           python3 tests/data/check_inputs.py
-          pytest -m tier1 -n 3 --dist loadfile -rsxX --durations=20 --junitxml=tier1.xml ${{ matrix.files }}
+          pytest -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 --junitxml=tier1.xml ${{ matrix.files }}
       - name: Show disk use
         if: always()
         run: |
@@ -105,6 +110,7 @@ jobs:
       - name: Collect logs
         if: failure()
         run: |
+          mkdir -p tmp/wdl_runs  # it's missing if an earlier step failed
           find tmp/wdl_runs -type f \( -name 'std*.txt' -o -name command -o -name '*.log' -o -name '*.json' \) \
             -size -5M -print0 | tar czf logs.tar.gz --null -T -
       - uses: actions/upload-artifact@v4

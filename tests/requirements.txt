@@ -1,0 +1,6 @@
+# What the tool tests need from pip. CI installs these versions.
+# To test on Google Cloud Batch, also install google-cloud-storage.
+miniwdl==1.16.0
+pytest==9.2.0
+pytest-xdist==3.9.0
+requests==2.34.2
