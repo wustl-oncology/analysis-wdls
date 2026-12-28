@@ -23,12 +23,8 @@ TESTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS_DIR))
 sys.path.insert(0, str(TESTS_DIR / "tools"))
 
-from run_task import FIXTURES, REPO, TEST_INPUTS, TaskFailed, load_inputs, run_task, runner  # noqa: E402
-from helpers import count_vcf_records  # noqa: E402
-
-TUMOR_SAMPLE = "H_NJ-HCC1395-HCC1395"
-NORMAL_SAMPLE = "H_NJ-HCC1395-HCC1395_BL"
-TP53_INTERVAL = "chr17:7661778-7687538"
+from run_task import FIXTURES, TEST_INPUTS, TaskFailed, run_task, runner  # noqa: E402
+from helpers import TP53_INTERVAL, count_vcf_records  # noqa: E402
 
 
 def pytest_addoption(parser):
@@ -48,17 +44,24 @@ def pytest_configure(config):
         config.addinivalue_line("markers", f"{name}: {desc}")
     if config.getoption("--runner"):
         os.environ["WDL_RUNNER"] = config.getoption("--runner")
-    # pytest-xdist workers inherit the environment, so they share this server and session name.
-    is_worker = hasattr(config, "workerinput")
-    if runner() == "cromwell" and not is_worker and not config.option.collectonly:
-        os.environ.setdefault("WDL_TEST_SESSION", f"{time.strftime('%Y%m%d_%H%M%S')}_{os.getpid()}")
+
+
+@pytest.hookimpl(tryfirst=True)  # before pytest-xdist starts its workers
+def pytest_sessionstart(session):
+    # The workers inherit the environment, so they share this server and session name.
+    is_worker = hasattr(session.config, "workerinput")
+    if runner() != "cromwell" or is_worker or session.config.option.collectonly:
+        return
+    os.environ.setdefault("WDL_TEST_SESSION", f"{time.strftime('%Y%m%d_%H%M%S')}_{os.getpid()}")
+    from cromwell_backend import check_synced, gcs_root, start_server
+    global _cromwell_server
+    try:
+        if gcs_root():
+            check_synced()
         if not os.environ.get("CROMWELL_URL"):
-            from cromwell_backend import start_server
-            global _cromwell_server
-            try:
-                _cromwell_server, os.environ["CROMWELL_URL"] = start_server()
-            except RuntimeError as exc:
-                raise pytest.UsageError(str(exc)) from exc
+            _cromwell_server, os.environ["CROMWELL_URL"] = start_server()
+    except RuntimeError as exc:
+        raise pytest.UsageError(str(exc)) from exc
 
 
 def pytest_unconfigure(config):
@@ -79,7 +82,7 @@ def _container_backend():
 
 
 def _docker_available():
-    """True when the configured container backend can run tasks (name kept for callers)."""
+    """True when the configured container backend can run tasks."""
     if runner() == "cromwell" and (os.environ.get("WDL_GCS_ROOT") or os.environ.get("CROMWELL_URL")):
         return True  # the server's backend runs the containers
     backend = _container_backend()
@@ -113,11 +116,6 @@ def pytest_collection_modifyitems(config, items):
 # ---------------------------------------------------------------- paths
 
 @pytest.fixture(scope="session")
-def inputs_dir():
-    return TEST_INPUTS
-
-
-@pytest.fixture(scope="session")
 def ref():
     """The mini reference trio (chr17:1-8,500,000) as WDL input keys."""
     return {
@@ -128,37 +126,18 @@ def ref():
 
 
 @pytest.fixture(scope="session")
-def tumor_bam():
-    return {"bam": str(TEST_INPUTS / "bam/tumor.bam"), "bai": str(TEST_INPUTS / "bam/tumor.bam.bai")}
-
-
-@pytest.fixture(scope="session")
-def normal_bam():
-    return {"bam": str(TEST_INPUTS / "bam/normal.bam"), "bai": str(TEST_INPUTS / "bam/normal.bam.bai")}
-
-
-@pytest.fixture(scope="session")
 def small_bam():
     return {"bam": str(TEST_INPUTS / "bam/tumor_small.bam"),
             "bai": str(TEST_INPUTS / "bam/tumor_small.bam.bai")}
-
-
-@pytest.fixture(scope="session")
-def tools_bin():
-    """Directory holding host samtools/bcftools/tabix, if any (used by assertions)."""
-    local = REPO / "tmp" / "conda_hisat2" / "bin"
-    return local if (local / "samtools").exists() else None
 
 
 # ---------------------------------------------------------------- germline bootstrap
 
 @pytest.fixture(scope="session")
 def germline(ref, small_bam):
-    """Germline VCFs bootstrapped in-suite.
+    """A germline VCF and its index, made by gatk_haplotype_caller on tumor_small.bam over TP53.
 
-    gatk_haplotype_caller on tumor_small.bam over TP53, then read_backed_phasing
-    and vt_decompose. Returns a dict of paths. Dependents are skipped when a
-    step cannot run.
+    Tests that use it are skipped when that fails. Give them all @pytest.mark.xdist_group("germline").
     """
     if not _docker_available():
         pytest.skip("docker is not available")
@@ -178,19 +157,6 @@ def germline(ref, small_bam):
     out["vcf"], out["vcf_tbi"] = hc["gvcf"], hc["gvcf_tbi"]
     if count_vcf_records(out["vcf"]) == 0:
         pytest.skip("germline bootstrap produced no variants over TP53")
-    try:
-        ph = run_task("read_backed_phasing", "readBackedPhasing", {
-            **ref, "bam": small_bam["bam"], "bam_index": small_bam["bai"],
-            "vcf": out["vcf"], "vcf_tbi": out["vcf_tbi"]}, name="germline_phasing")
-        out["phased_vcf"] = ph["phased_vcf"]
-    except TaskFailed as exc:
-        out["phasing_error"] = str(exc)[:300]
-    try:
-        vt = run_task("vt_decompose", "vtDecompose",
-                      {"vcf": out["vcf"], "vcf_tbi": out["vcf_tbi"]}, name="germline_vt")
-        out["decomposed_vcf"] = vt["decomposed_vcf"]
-    except TaskFailed as exc:
-        out["vt_error"] = str(exc)[:300]
     return out
 
 

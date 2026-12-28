@@ -16,6 +16,7 @@ Copy the test data to the bucket before the first run, and again whenever it cha
 Google access uses the google-cloud-storage package and application-default credentials.
 """
 
+import base64
 import hashlib
 import json
 import os
@@ -36,6 +37,7 @@ from run_task import (FIXTURES, REPO, RUNS_DIR, TEST_INPUTS, TaskFailed, _failur
 CONF_DIR = Path(__file__).resolve().parent / "cromwell"
 API = "/api/workflows/v1"
 SYNC_MARKER = "_SYNC_COMPLETE"
+NOT_FOUND_GRACE = 120  # seconds
 
 
 # ---------------------------------------------------------------- Google Cloud Storage
@@ -85,10 +87,32 @@ def data_prefixes():
             FIXTURES: f"{gcs_root()}/fixtures/{fixtures.hexdigest()[:12]}"}
 
 
+def _changed_inputs(checksums):
+    """Files in test_inputs/manifest.json that are missing or changed on disk.
+
+    Compares sizes, and with checksums=True the contents too (a few seconds).
+    """
+    changed = []
+    for name, meta in json.loads((TEST_INPUTS / "manifest.json").read_text()).items():
+        p = TEST_INPUTS / name
+        if (not p.is_file() or p.stat().st_size != meta["bytes"]
+                or (checksums and hashlib.sha256(p.read_bytes()).hexdigest() != meta["sha256"])):
+            changed.append(name)
+    return changed
+
+
+def _check_inputs(checksums):
+    changed = _changed_inputs(checksums)
+    if changed:
+        raise RuntimeError(f"files in {TEST_INPUTS} don't match its manifest.json: {', '.join(changed[:5])}"
+                           f"{' ...' if len(changed) > 5 else ''}")
+
+
 def sync():
     """Upload test_inputs/ and the fixtures to WDL_GCS_ROOT, skipping files already there."""
     if not gcs_root():
         sys.exit("set WDL_GCS_ROOT=gs://bucket/prefix first")
+    _check_inputs(checksums=True)
     for base, prefix in data_prefixes().items():
         files = _data_files(base)
         print(f"{base} -> {prefix} ({len(files)} files)")
@@ -96,7 +120,7 @@ def sync():
             blob = _blob(f"{prefix}/{p.relative_to(base).as_posix()}")
             if blob.exists():
                 blob.reload()
-                if blob.size == p.stat().st_size:
+                if blob.md5_hash == base64.b64encode(hashlib.md5(p.read_bytes()).digest()).decode():
                     continue
             print(f"  {p.relative_to(base)}")
             blob.upload_from_filename(str(p))
@@ -105,6 +129,8 @@ def sync():
 
 
 def check_synced():
+    """Raise RuntimeError unless the bucket has the test data that is on disk."""
+    _check_inputs(checksums=False)
     for base, prefix in data_prefixes().items():
         if not _blob(f"{prefix}/{SYNC_MARKER}").exists():
             raise RuntimeError(f"{base} is not in the bucket at {prefix}; "
@@ -127,11 +153,13 @@ def _to_gcs(path):
         return path
     if path in _downloaded:
         return _downloaded[path]
+    # Resolve symlinks in the directory only: a link with another name must keep that name.
     p = Path(path)
+    p = p.parent.resolve() / p.name
     _prefixes = _prefixes or data_prefixes()
     for base, prefix in _prefixes.items():
-        if p.is_relative_to(base):
-            return f"{prefix}/{p.relative_to(base).as_posix()}"
+        if p.is_relative_to(base.resolve()):
+            return f"{prefix}/{p.relative_to(base.resolve()).as_posix()}"
     stat = p.stat()
     key = (path, stat.st_mtime_ns, stat.st_size)
     if key not in _uploaded:
@@ -143,17 +171,20 @@ def _to_gcs(path):
     return _uploaded[key]
 
 
-def _download(uri, out_dir):
+def _download(uri, out_dir, workflow_id):
     """Copy a task output to out_dir and return the local path.
 
-    Keeps the path below the workflow's run directory, so files a task wrote side by side stay
-    side by side.
+    Files that were side by side stay side by side. An output from outside the workflow's run
+    directory is an input that was passed through; those get a directory for each gs:// directory.
     """
-    match = re.search(r"/(call-[^/]+/.*)$", uri)
-    local = out_dir / (match.group(1) if match else uri.rsplit("/", 1)[-1])
+    parent, _, name = uri.rpartition("/")
+    _, in_run_dir, below = parent.partition(f"/{workflow_id}/")
+    local = out_dir / (below if in_run_dir else hashlib.sha256(parent.encode()).hexdigest()[:12]) / name
     if not local.exists():
         local.parent.mkdir(parents=True, exist_ok=True)
-        _blob(uri).download_to_filename(str(local))
+        part = local.with_name(local.name + ".part")
+        _blob(uri).download_to_filename(str(part))
+        part.rename(local)
     _downloaded[str(local)] = uri
     return str(local)
 
@@ -223,9 +254,13 @@ def _write_imports_zip(wdl_path, zip_path):
 
 # ---------------------------------------------------------------- running
 
-def _request(method, url, **kwargs):
-    """An HTTP request that rides out a busy server: 16 test workers share one Cromwell."""
-    for attempt in range(5):
+def _request(method, url, retry=True, **kwargs):
+    """An HTTP request that rides out a busy server: 16 test workers share one Cromwell.
+
+    Use retry=False to submit a workflow. After any error, even a 503, Cromwell may have accepted
+    it, and a second try would run it twice.
+    """
+    for attempt in range(5 if retry else 1):
         try:
             resp = requests.request(method, url, timeout=120, **kwargs)
             if resp.status_code < 500:
@@ -233,18 +268,49 @@ def _request(method, url, **kwargs):
             error = f"HTTP {resp.status_code}: {resp.text[:500]}"
         except (requests.ConnectionError, requests.Timeout) as exc:
             error = str(exc)
-            if method == "POST":
-                break  # the workflow may have been accepted; don't submit it twice
-        time.sleep(2 ** attempt)
+        if retry:
+            time.sleep(2 ** attempt)
     raise TaskFailed(f"Cromwell request {method} {url} failed: {error}")
 
 
+def _get_json(url, **kwargs):
+    resp = _request("GET", url, **kwargs)
+    if resp.status_code != 200:
+        raise TaskFailed(f"Cromwell request GET {url} failed: HTTP {resp.status_code}: {resp.text[:500]}")
+    return resp.json()
+
+
+def _wait(url, timeout):
+    """Wait for a workflow to end and return its status, or None if the timeout comes first."""
+    start = last_seen = time.monotonic()
+    while time.monotonic() - start < timeout:
+        time.sleep(10 if gcs_root() else 2)
+        resp = _request("GET", url + "/status")
+        if resp.status_code == 200:
+            last_seen = time.monotonic()
+            if resp.json()["status"] in ("Succeeded", "Failed", "Aborted"):
+                return resp.json()["status"]
+        # A new workflow is a 404 until the server has stored it.
+        elif resp.status_code != 404 or time.monotonic() - last_seen > NOT_FOUND_GRACE:
+            raise TaskFailed(f"Cromwell request GET {url}/status failed: "
+                             f"HTTP {resp.status_code}: {resp.text[:500]}")
+    return None
+
+
 def _save_logs(metadata, run_dir):
-    """Copy each call's stdout and stderr to run_dir/logs, named the way miniwdl names them."""
+    """Copy each call's stdout and stderr to run_dir/logs, named the way miniwdl names them.
+
+    When a call was retried, the earlier attempts get -attempt1, -attempt2, ... after the name.
+    """
     for call, shards in metadata.get("calls", {}).items():
+        last = {}
         for shard in shards:
             index = shard.get("shardIndex", -1)
-            log_dir = run_dir / "logs" / (call if index < 0 else f"{call}-{index}")
+            last[index] = max(last.get(index, 1), shard.get("attempt", 1))
+        for shard in shards:
+            index, attempt = shard.get("shardIndex", -1), shard.get("attempt", 1)
+            name = call if index < 0 else f"{call}-{index}"
+            log_dir = run_dir / "logs" / (name if attempt == last[index] else f"{name}-attempt{attempt}")
             log_dir.mkdir(parents=True, exist_ok=True)
             for stream in ("stdout", "stderr"):
                 src, dst = shard.get(stream), log_dir / f"{stream}.txt"
@@ -299,26 +365,22 @@ def run_cromwell(wdl_path, target, inputs, label, run_dir, timeout=None):
     }
     if os.environ.get("CROMWELL_OPTIONS"):
         files["workflowOptions"] = ("options.json", Path(os.environ["CROMWELL_OPTIONS"]).read_text())
-    resp = _request("POST", server + API, files=files,
+    resp = _request("POST", server + API, retry=False, files=files,
                     data={"workflowType": "WDL", "workflowTypeVersion": "1.0"})
     if resp.status_code != 201:
         raise TaskFailed(f"{label}: Cromwell refused the workflow (HTTP {resp.status_code}): "
                          f"{resp.text[:2000]}", run_dir=run_dir)
-    url = f"{server}{API}/{resp.json()['id']}"
-    (run_dir / "cromwell_id.txt").write_text(resp.json()["id"] + "\n")
+    workflow_id = resp.json()["id"]
+    url = f"{server}{API}/{workflow_id}"
+    (run_dir / "cromwell_id.txt").write_text(workflow_id + "\n")
 
-    status, deadline = "Submitted", time.monotonic() + timeout
-    while status not in ("Succeeded", "Failed", "Aborted"):
-        if time.monotonic() > deadline:
-            _request("POST", url + "/abort")
-            raise TaskFailed(f"{label}: timed out after {timeout}s; aborted {url} (run dir {run_dir})",
-                             run_dir=run_dir)
-        time.sleep(10 if gcs_root() else 2)
-        resp = _request("GET", url + "/status")
-        if resp.status_code == 200:  # 404 until the server has stored a new workflow
-            status = resp.json()["status"]
+    status = _wait(url, timeout)
+    if status is None:
+        _request("POST", url + "/abort")
+        raise TaskFailed(f"{label}: timed out after {timeout}s; aborted {url} (run dir {run_dir})",
+                         run_dir=run_dir)
 
-    metadata = _request("GET", url + "/metadata", params={"expandSubWorkflows": "false"}).json()
+    metadata = _get_json(url + "/metadata", params={"expandSubWorkflows": "false"})
     (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
     _save_logs(metadata, run_dir)
     if status != "Succeeded":
@@ -327,10 +389,12 @@ def run_cromwell(wdl_path, target, inputs, label, run_dir, timeout=None):
                          f"{messages[:4000]}\n{_failure_details(run_dir)}",
                          run_dir=run_dir, stderr_tail=messages)
 
-    outputs = _request("GET", url + "/outputs").json()["outputs"]
+    def fetch(value):
+        return _download(value, run_dir / "out", workflow_id) if value.startswith("gs://") else value
+
+    outputs = _get_json(url + "/outputs")["outputs"]
     skip = len(workflow_name) + 1 + len(out_prefix)
-    return {k[skip:]: _map_strings(v, lambda s: _download(s, run_dir / "out") if s.startswith("gs://") else s)
-            for k, v in outputs.items()}
+    return {k[skip:]: _map_strings(v, fetch) for k, v in outputs.items()}
 
 
 # ---------------------------------------------------------------- server
@@ -351,10 +415,8 @@ def _find_jar():
 
 def start_server(timeout=180):
     """Start a Cromwell server on a free port. Returns (process, url)."""
-    if gcs_root():
-        if not os.environ.get("WDL_GCP_PROJECT"):
-            raise RuntimeError("set WDL_GCP_PROJECT along with WDL_GCS_ROOT")
-        check_synced()
+    if gcs_root() and not os.environ.get("WDL_GCP_PROJECT"):
+        raise RuntimeError("set WDL_GCP_PROJECT along with WDL_GCS_ROOT")
     conf = os.environ.get("CROMWELL_CONF") or CONF_DIR / ("gcpbatch.conf" if gcs_root() else "local.conf")
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
