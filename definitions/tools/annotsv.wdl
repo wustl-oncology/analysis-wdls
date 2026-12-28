@@ -15,7 +15,8 @@ task annotsv {
     preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{memory_gb}GB"
-    docker: "chrisamiller/annotsv-slim:2.1"
+    # the slim image only has the GRCh38 annotations
+    docker: if genome_build == "GRCh38" then "chrisamiller/annotsv-slim:2.1" else "mgibio/annotsv-cwl:2.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

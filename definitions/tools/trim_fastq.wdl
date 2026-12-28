@@ -26,7 +26,7 @@ task trimFastq {
   }
 
   command <<<
-    /opt/flexbar/flexbar --target trimmed_read --threads ~{cores} \
+    /opt/flexbar/flexbar --version-check OFF --target trimmed_read --threads ~{cores} \
         --adapters ~{adapters} \
         --adapter-trim-end ~{adapter_trim_end} \
         --adapter-min-overlap ~{adapter_min_overlap} \

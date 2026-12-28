@@ -19,7 +19,7 @@ FROM broadinstitute/gatk:4.2.3.0@sha256:4ef7841d98539268c2b2b8a459fa03ce70df1729
 # Java 8u242, as in the 4.1.8.1 image; -L because some files link into /etc.
 RUN mkdir /out && cp -rL /usr/lib/jvm/java-8-openjdk-amd64/jre /out/jre
 
-FROM ubuntu:18.04
+FROM ubuntu:18.04@sha256:152dc042452c496007f07ca9127571cb9c29697f42acbfad72324b2bb2e43c98
 # libgomp1: multi-threaded pair-HMM. python3: the gatk launcher script.
 # samtools, perl and curl: used by the command in mutect.wdl.
 RUN apt-get update \

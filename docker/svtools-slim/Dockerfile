@@ -23,7 +23,8 @@ RUN mkdir -p /slim/opt/conda/envs /slim/usr/local/bedtools2/bin && \
     find lib/python2.7/site-packages -type d -name tests -prune -exec rm -rf {} + && \
     rm -rf /slim/opt/htslib/include /slim/opt/htslib/lib/*.a
 
-FROM ubuntu:xenial
+# The release that the original image was built on, as the copied programs link to its libraries.
+FROM ubuntu:xenial@sha256:1f1a2d56de1d604801a9671f301190704c25d604a416f59e03c04f5c6ffee0d6
 LABEL description="svtools 0.4.0, bedtools 2.27.0 and htslib 1.9"
 
 RUN apt-get update -y && \
