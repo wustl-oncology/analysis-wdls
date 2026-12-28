@@ -246,7 +246,6 @@ Then set `url` in `tests/data/bundle.json` to that `https://` address and commit
 | `tools/inputs/*.json` | Input templates. `${TEST_INPUTS}` and `${FIXTURES}` are expanded at run time. |
 | `tools/fixtures/` | Small hand-made inputs that `test_inputs/` lacks, such as a pVACseq report and a bedgraph. |
 | `tools/test_<family>.py` | The tests, grouped by family. |
-| `../docker/` | Dockerfiles of the smaller images that some tools use. They're built and pushed by hand; the build command is in each file. |
 
 Some tools consume another tool's output (kallisto feeds transcript_to_gene, and biscuit_align
 feeds markdup, pileup and vcf2bed). The upstream run happens once per
