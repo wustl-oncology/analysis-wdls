@@ -13,12 +13,8 @@ task downsample {
     Int preemptible_tries = 1
   }
 
-  parameter_meta {
-    sam: { localization_optional: true }
-  }
-
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
-  Int space_needed_gb = 10 + round(reference_size + size(sam, "GB") * 2)
+  Int space_needed_gb = 10 + round(reference_size + size(sam, "GB") * 3)
   Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
     preemptible: preemptible_tries
