@@ -5,40 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from helpers import (assert_nonempty, assert_tsv_columns, first_lines, host_samtools, open_text,
-                     run_tool)
-from run_task import TEST_INPUTS, TaskFailed
+from helpers import (assert_nonempty, assert_tsv_columns, first_lines, host_samtools, needs_samtools,
+                     open_text, own_result, run_tool, upstream_result)
+from run_task import TEST_INPUTS
 
 SMALL = TEST_INPUTS / "bam/tumor_small.bam"
 RNA_R1 = TEST_INPUTS / "rna/rna_small_R1.fastq.gz"
-
-# Results shared between tests in this module (the FDA table chain).
-_CACHE = {}
-
-
-def _cached(key, fn):
-    """Run fn once per session. A failure is re-raised for the owning test and
-    turned into a skip for tests that only consume the result."""
-    if key not in _CACHE:
-        try:
-            _CACHE[key] = fn()
-        except TaskFailed as exc:
-            _CACHE[key] = exc
-    return _CACHE[key]
-
-
-def _own(key, fn):
-    result = _cached(key, fn)
-    if isinstance(result, Exception):
-        raise result
-    return result
-
-
-def _upstream(key, fn):
-    result = _cached(key, fn)
-    if isinstance(result, Exception):
-        pytest.skip(f"upstream {key} failed: {str(result).splitlines()[0]}")
-    return result
 
 
 def _picard_table(path):
@@ -54,6 +26,7 @@ def _picard_table(path):
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_samtools_flagstat():
     out = run_tool("samtools_flagstat", "samtoolsFlagstat")
     lines = first_lines(out["flagstats"], 20)
@@ -142,6 +115,7 @@ def test_concordance():
 
 # ---------------------------------------------------------------- FDA table chain
 
+
 def _fastqc():
     return run_tool("fastqc", "fastqc", files=[str(RNA_R1)])
 
@@ -155,8 +129,9 @@ def _unaligned():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("fda")
 def test_fastqc():
-    out = _own("fastqc", _fastqc)
+    out = own_result("fastqc", _fastqc)
     zips = out["fastqc_data"]
     assert len(zips) == 1
     with zipfile.ZipFile(zips[0]) as zf:
@@ -179,8 +154,9 @@ def test_md5sum():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("fda")
 def test_unaligned_seq_fda_stats():
-    out = _own("unaligned", _unaligned)
+    out = own_result("unaligned", _unaligned)
     text = Path(out["unaligned_stats"]).read_text()
     assert "rna_small_R1.fastq.gz" in text
     assert "Median Basecall Quality Score" in text
@@ -195,10 +171,11 @@ def test_aligned_seq_fda_stats():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("fda")
 def test_generate_fda_tables():
-    fq = _upstream("fastqc", _fastqc)
-    md5 = _upstream("md5", _md5)
-    un = _upstream("unaligned", _unaligned)
+    fq = upstream_result("fastqc", _fastqc)
+    md5 = upstream_result("md5", _md5)
+    un = upstream_result("unaligned", _unaligned)
     out = run_tool("generate_fda_tables", "generateFdaTables",
                    fastqc_zips=fq["fastqc_data"], md5sum_file=md5["md5_file"],
                    unaligned_metrics=[un["unaligned_stats"]], sample_name="rna_test")

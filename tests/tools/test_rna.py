@@ -5,35 +5,10 @@ import csv
 import pytest
 
 from helpers import (assert_nonempty, assert_tsv_columns, assert_vcf, count_vcf_records,
-                     run_tool)
-from run_task import TEST_INPUTS, TaskFailed
+                     own_result, run_tool, upstream_result)
+from run_task import TEST_INPUTS
 
 ANNOTATED = TEST_INPUTS / "vcf/annotated_filtered.vcf.gz"
-
-_CACHE = {}
-
-
-def _cached(key, fn):
-    if key not in _CACHE:
-        try:
-            _CACHE[key] = fn()
-        except TaskFailed as exc:
-            _CACHE[key] = exc
-    return _CACHE[key]
-
-
-def _own(key, fn):
-    result = _cached(key, fn)
-    if isinstance(result, Exception):
-        raise result
-    return result
-
-
-def _upstream(key, fn):
-    result = _cached(key, fn)
-    if isinstance(result, Exception):
-        pytest.skip(f"upstream {key} failed: {str(result).splitlines()[0]}")
-    return result
 
 
 def _rows(path):
@@ -46,8 +21,9 @@ def _kallisto():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("kallisto")
 def test_kallisto():
-    out = _own("kallisto", _kallisto)
+    out = own_result("kallisto", _kallisto)
     assert_tsv_columns(out["expression_transcript_table"], ["target_id", "length", "est_counts", "tpm"])
     rows = _rows(out["expression_transcript_table"])
     assert rows
@@ -59,8 +35,9 @@ def test_kallisto():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("kallisto")
 def test_transcript_to_gene():
-    ka = _upstream("kallisto", _kallisto)
+    ka = upstream_result("kallisto", _kallisto)
     out = run_tool("transcript_to_gene", "transcriptToGene", transcript_table_h5=ka["expression_transcript_h5"])
     assert_nonempty(out["gene_abundance"])
     with open(out["gene_abundance"]) as fh:
@@ -112,8 +89,9 @@ def test_generate_qc_metrics():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("kallisto")
 def test_vcf_expression_annotator():
-    ka = _upstream("kallisto", _kallisto)
+    ka = upstream_result("kallisto", _kallisto)
     out = run_tool("vcf_expression_annotator", "vcfExpressionAnnotator",
                    expression_file=ka["expression_transcript_table"])
     header, records = assert_vcf(out["annotated_expression_vcf"], min_records=1)

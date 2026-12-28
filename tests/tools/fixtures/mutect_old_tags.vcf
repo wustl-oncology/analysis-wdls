@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=PASS,Description="All filters passed">
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+##FORMAT=<ID=ALT_F1R2,Number=1,Type=Integer,Description="Reads in F1R2 orientation supporting the alternate allele">
+##FORMAT=<ID=ALT_F2R1,Number=1,Type=Integer,Description="Reads in F2R1 orientation supporting the alternate allele">
+##FORMAT=<ID=REF_F1R2,Number=1,Type=Integer,Description="Reads in F1R2 orientation supporting the reference allele">
+##FORMAT=<ID=REF_F2R1,Number=1,Type=Integer,Description="Reads in F2R1 orientation supporting the reference allele">
+##contig=<ID=chr17,length=8500000>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	TUMOR	NORMAL
+chr17	7675000	.	C	T	.	PASS	DP=60	GT:AD:ALT_F1R2:ALT_F2R1:REF_F1R2:REF_F2R1	0/1:20,10:4:6:11:9	0/0:30,0:0:0:16:14
+chr17	7675050	.	R	A	.	PASS	DP=60	GT:AD:ALT_F1R2:ALT_F2R1:REF_F1R2:REF_F2R1	0/1:20,10:4:6:11:9	0/0:30,0:0:0:16:14
+chr17	7675088	.	c	T	.	PASS	DP=60	GT:AD:ALT_F1R2:ALT_F2R1:REF_F1R2:REF_F2R1	0/1:20,10:4:6:11:9	0/0:30,0:0:0:16:14
+chr17	7675120	.	AYG	A	.	PASS	DP=60	GT:AD:ALT_F1R2:ALT_F2R1:REF_F1R2:REF_F2R1	0/1:20,10:4:6:11:9	0/0:30,0:0:0:16:14
+chr17	7675150	.	N	G	.	PASS	DP=60	GT:AD:ALT_F1R2:ALT_F2R1:REF_F1R2:REF_F2R1	0/1:20,10:4:6:11:9	0/0:30,0:0:0:16:14

@@ -1,5 +1,7 @@
 """VCF filtering, merging, normalization and small VCF utilities."""
 
+import gzip
+
 import pytest
 
 from helpers import (NORMAL_SAMPLE, TUMOR_SAMPLE, assert_nonempty, assert_vcf, count_vcf_records,
@@ -248,8 +250,10 @@ def test_normalize_variants():
 def test_vt_decompose():
     out = run_tool("vt_decompose", "vtDecompose")
     _, records = assert_vcf(out["decomposed_vcf"], min_records=1)
+    _, before = vcf_header_and_records(TEST_INPUTS / "known/mills.vcf.gz")
+    assert any("," in r[4] for r in before), "the input needs multi-allelic records"
     assert all("," not in r[4] for r in records), "multi-allelic record survived decomposition"
-    assert len(records) >= count_vcf_records(STRELKA_FILTERED)
+    assert len(records) == sum(len(r[4].split(",")) for r in before)
 
 
 @pytest.mark.tier1
@@ -267,20 +271,23 @@ def test_index_vcf():
     assert out["indexed_vcf"].endswith("mutect_filtered.vcf.gz")
     assert_vcf(out["indexed_vcf"], min_records=1)
     with open(out["indexed_vcf_tbi"], "rb") as fh:
-        import gzip
         assert gzip.decompress(fh.read())[:4] == b"TBI\x01"
 
 
 @pytest.mark.tier1
-def test_vcf_sanitize():
-    out = run_tool("vcf_sanitize", "vcfSanitize")
-    assert out["sanitized_vcf"].endswith("mutect_full.sanitized.vcf.gz")
+def test_vcf_sanitize(tmp_path):
+    """The fixture has the FORMAT tags with underscores of older Mutect2 versions, and bad REF bases."""
+    src = FIXTURES / "mutect_old_tags.vcf"
+    gz = tmp_path / "mutect_old_tags.vcf.gz"  # the pipelines pass a gzipped VCF
+    gz.write_bytes(gzip.compress(src.read_bytes()))
+    out = run_tool("vcf_sanitize", "vcfSanitize", vcf=str(gz))
+    assert out["sanitized_vcf"].endswith("mutect_old_tags.sanitized.vcf.gz")
     header, records = assert_vcf(out["sanitized_vcf"], min_records=1)
     assert_nonempty(out["sanitized_vcf_tbi"])
-    text = "\n".join(header) + "\n".join("\t".join(r) for r in records)
-    for tag in ("ALT_F1R2", "ALT_F2R1", "REF_F1R2", "REF_F2R1"):
-        assert tag not in text
-    assert all(set(r[3].upper()) <= set("ACGTN") for r in records)
+    assert [int(r[1]) for r in records] == [7675000, 7675088, 7675150], "only REFs of A, C, G, T or N stay"
+    assert {r[8] for r in records} == {"GT:AD:ALTF1R2:ALTF2R1:REFF1R2:REFF2R1"}
+    for tag in ("ALTF1R2", "ALTF2R1", "REFF1R2", "REFF2R1"):
+        assert any(h.startswith(f"##FORMAT=<ID={tag},") for h in header), f"no header line for {tag}"
 
 
 @pytest.mark.tier1
@@ -297,9 +304,12 @@ def test_add_strelka_gt():
 @pytest.mark.tier1
 def test_remove_end_tags():
     out = run_tool("remove_end_tags", "removeEndTags")
-    header, records = assert_vcf(out["processed_vcf"])  # the pindel input has no records
-    assert len(records) == count_vcf_records(VCF / "pindel_filtered.vcf.gz")
+    _, before = vcf_header_and_records(TEST_INPUTS / "sv/smoove_like.vcf.gz")
+    assert before and all(info_field(r, "END") for r in before), "every input record needs an END"
+    _, records = assert_vcf(out["processed_vcf"], min_records=1)
+    assert len(records) == len(before)
     assert not any(info_field(r, "END") for r in records)
+    assert all(info_field(r, "SVLEN") for r in records), "other INFO fields must stay"
 
 
 @pytest.mark.tier1
@@ -318,11 +328,14 @@ def test_annotate_known_variants():
     header, records = assert_vcf(out["validated_annotated_vcf"], min_records=1)
     assert_nonempty(out["validated_annotated_vcf_tbi"])
     assert any(h.startswith("##INFO=<ID=VALIDATED") for h in header)
-    docm_pass = {(r[0], int(r[1]), r[3], r[4]) for r in vcf_header_and_records(DOCM)[1] if r[6] == "PASS"}
-    for r in records:
-        flagged = "VALIDATED" in r[7].split(";")
-        assert flagged == ((r[0], int(r[1]), r[3], r[4]) in docm_pass), f"VALIDATED wrong at {r[1]}"
+    # Every call is in the known-variants VCF too, but the task must ignore known variants that aren't PASS.
+    known = {(r[0], int(r[1]), r[3], r[4]) for r in vcf_header_and_records(ANNOTATED)[1] if r[6] == "PASS"}
+    flagged = {(r[0], int(r[1]), r[3], r[4]) for r in records if "VALIDATED" in r[7].split(";")}
+    sites = {(r[0], int(r[1]), r[3], r[4]) for r in records}
+    assert flagged == sites & known
+    assert flagged and flagged != sites, "the inputs need known and unknown calls"
 
 
+@pytest.mark.tier1
 def test_intersect_known_variants():
     missing_input("intersect_known_variants.wdl is not referenced by any pipeline in definitions/")

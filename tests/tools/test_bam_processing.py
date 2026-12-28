@@ -2,7 +2,8 @@
 
 import pytest
 
-from helpers import assert_bam, assert_nonempty, host_samtools, new_bug, run_tool
+from helpers import (TP53_INTERVAL, assert_bam, assert_nonempty, host_samtools, needs_samtools, new_bug,
+                     run_tool)
 from run_task import TEST_INPUTS
 
 SMALL = TEST_INPUTS / "bam/tumor_small.bam"
@@ -20,6 +21,7 @@ def _count(bam, *extra):
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_bam_to_cram():
     out = run_tool("bam_to_cram", "bamToCram")
     assert_bam(out["cram"])
@@ -29,6 +31,7 @@ def test_bam_to_cram():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_cram_to_bam():
     out = run_tool("cram_to_bam", "cramToBam")
     assert_bam(out["bam"])
@@ -36,14 +39,15 @@ def test_cram_to_bam():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_index_bam():
     out = run_tool("index_bam", "indexBam", copy_input_files=True)
     assert_bam(out["indexed_bam"])
     assert_nonempty(out["indexed_bam_bai"])
     assert_nonempty(out["indexed_bai"])
     # The index must be usable for a region query.
-    host_samtools("idxstats", out["indexed_bam"])
-    assert _count(out["indexed_bam"], "-X", out["indexed_bam"], out["indexed_bam_bai"], "chr17:7661778-7687538") > 0
+    in_tp53 = host_samtools("view", "-c", "-X", out["indexed_bam"], out["indexed_bam_bai"], TP53_INTERVAL)
+    assert 0 < int(in_tp53) <= _count(SMALL)
 
 
 @pytest.mark.tier1
@@ -54,6 +58,7 @@ def test_index_cram():
 
 
 @pytest.mark.tier1
+@needs_samtools
 @new_bug("merge_bams.wdl:36 has `true=1 false=0`; WDL needs strings, so miniwdl can't render the command "
          "(Cromwell accepts it and passes)")
 def test_merge_bams():
@@ -63,6 +68,7 @@ def test_merge_bams():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_mark_duplicates_and_sort():
     out = run_tool("mark_duplicates_and_sort", "markDuplicatesAndSort")
     assert_bam(out["sorted_bam"])
@@ -73,6 +79,7 @@ def test_mark_duplicates_and_sort():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_name_sort():
     out = run_tool("name_sort", "nameSort")
     assert_bam(out["name_sorted_bam"])
@@ -81,6 +88,7 @@ def test_name_sort():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_samtools_sort():
     out = run_tool("samtools_sort", "samtoolsSort")
     assert_bam(out["sorted_bam"])
@@ -88,6 +96,7 @@ def test_samtools_sort():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_downsample():
     out = run_tool("downsample", "downsample")
     assert_bam(out["downsampled_sam"])
@@ -96,6 +105,7 @@ def test_downsample():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_left_align_indels():
     out = run_tool("left_align_indels", "leftAlignIndels")
     assert_bam(out["left_align_indels_bam"])
@@ -104,6 +114,7 @@ def test_left_align_indels():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_split_n_cigar_reads():
     out = run_tool("split_n_cigar_reads", "splitNCigarReads")
     bam = out["split_n_cigar_bam"]
@@ -115,6 +126,7 @@ def test_split_n_cigar_reads():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_bqsr_workflow():
     out = run_tool("bqsr", None, workflow=True)
     assert_bam(out["bqsr_bam"])

@@ -42,6 +42,7 @@ def test_agfusion():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("germline")
 def test_pvacseq_combine_variants(germline):
     out = run_tool("pvacseq_combine_variants", "pvacseqCombineVariants",
                    germline_vcf=germline["vcf"], germline_vcf_tbi=germline["vcf_tbi"])

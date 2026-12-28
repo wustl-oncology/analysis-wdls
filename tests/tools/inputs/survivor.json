@@ -1,8 +1,4 @@
 {
-  "vcfs": [
-    "${FIXTURES}/smoove_like.vcf",
-    "${FIXTURES}/cnvnator_like.vcf"
-  ],
   "estimate_sv_distance": false,
   "max_distance_to_merge": 1000,
   "minimum_sv_calls": 1,

@@ -3,40 +3,14 @@
 import pytest
 
 from helpers import (NORMAL_SAMPLE, TUMOR_SAMPLE, assert_nonempty, assert_vcf, count_vcf_records,
-                     new_bug, open_text, run_tool, vcf_positions, vcf_samples)
-from run_task import FIXTURES, TEST_INPUTS, TaskFailed
+                     new_bug, open_text, own_result, run_tool, upstream_result, vcf_positions, vcf_samples)
+from run_task import FIXTURES, TEST_INPUTS
 
 TP53_HOTSPOT = ("chr17", 7675088)  # PASS in every caller's filtered VCF in test_inputs/vcf
 CONTAMINATION = str(FIXTURES / "contamination.txt")
 
 # Tests here pass copy_input_files=True when the command `mv`s its inputs into the work dir,
 # which fails on miniwdl's per-file bind mounts ("Device or resource busy").
-
-_CACHE = {}
-
-
-def _cached(key, fn):
-    if key not in _CACHE:
-        try:
-            _CACHE[key] = fn()
-        except TaskFailed as exc:
-            _CACHE[key] = exc
-    return _CACHE[key]
-
-
-def _own(key, fn):
-    result = _cached(key, fn)
-    if isinstance(result, Exception):
-        raise result
-    return result
-
-
-def _upstream(key, fn):
-    result = _cached(key, fn)
-    if isinstance(result, Exception):
-        pytest.skip(f"upstream {key} failed: {str(result).splitlines()[0]}")
-    return result
-
 
 # ---------------------------------------------------------------- somatic callers
 
@@ -101,30 +75,33 @@ def test_varscan_process_somatic_max_normal_freq():
 
 # ---------------------------------------------------------------- pindel chain
 
+
 def _pindel():
     return run_tool("pindel", "pindel", copy_input_files=True)
 
 
 def _cat_out():
-    pin = _upstream("pindel", _pindel)
+    pin = upstream_result("pindel", _pindel)
     files = [pin[k] for k in ("deletions", "insertions", "tandems", "long_insertions", "inversions")]
     return run_tool("cat_out", "catOut", name="cat_out_pindel", pindel_outs=files)
 
 
 def _cat_all():
-    co = _upstream("cat_out", _cat_out)
+    co = upstream_result("cat_out", _cat_out)
     return run_tool("cat_all", "catAll", region_pindel_outs=[co["pindel_out"]])
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("pindel")
 def test_pindel():
-    out = _own("pindel", _pindel)
+    out = own_result("pindel", _pindel)
     for key in ("deletions", "insertions", "tandems", "long_insertions", "inversions"):
         assert key in out and out[key]
     # Deletions must be reported in pindel's summary format (one ChrID line per event).
     text = open_text(out["deletions"]).read()
-    for line in [ln for ln in text.splitlines() if "ChrID" in ln][:20]:
-        assert "ChrID chr17" in line
+    events = [ln for ln in text.splitlines() if "ChrID" in ln]
+    assert events, "pindel found no deletions over TP53"
+    assert all("ChrID chr17" in ln for ln in events)
 
 
 @pytest.mark.tier1
@@ -135,17 +112,17 @@ def test_cat_out():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("pindel")
 def test_cat_all():
-    out = _own("cat_all", _cat_all)
+    out = own_result("cat_all", _cat_all)
     lines = open(out["all_region_pindel_head"]).read().splitlines()
-    assert all("ChrID" in ln for ln in lines)
+    assert lines and all("ChrID" in ln for ln in lines)
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("pindel")
 def test_pindel_somatic_filter():
-    ca = _upstream("cat_all", _cat_all)
-    if not open(ca["all_region_pindel_head"]).read().strip():
-        pytest.skip("pindel found no events over TP53, nothing to filter")
+    ca = upstream_result("cat_all", _cat_all)
     out = run_tool("pindel_somatic_filter", "pindelSomaticFilter",
                    pindel_output_summary=ca["all_region_pindel_head"])
     header, _ = assert_vcf(out["vcf"])
@@ -153,6 +130,7 @@ def test_pindel_somatic_filter():
 
 
 # ---------------------------------------------------------------- GATK germline
+
 
 def _assert_gvcf(path):
     header, records = assert_vcf(path, min_records=1)
@@ -204,9 +182,9 @@ def test_bam_readcount():
 
 
 @pytest.mark.tier1
+@pytest.mark.xdist_group("germline")
 def test_read_backed_phasing(germline):
-    if "phasing_error" in germline:
-        pytest.fail(f"read_backed_phasing failed: {germline['phasing_error']}")
-    header, records = assert_vcf(germline["phased_vcf"], min_records=1)
+    out = run_tool("read_backed_phasing", "readBackedPhasing", vcf=germline["vcf"], vcf_tbi=germline["vcf_tbi"])
+    header, records = assert_vcf(out["phased_vcf"], min_records=1)
     assert len(records) == count_vcf_records(germline["vcf"])
     assert any(h.startswith("##FORMAT=<ID=HP") for h in header), "no HP (phasing) FORMAT field"

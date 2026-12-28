@@ -28,7 +28,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TOOLS_DIR = REPO / "definitions" / "tools"
 TEST_INPUTS = REPO / "test_inputs"
-RUNS_DIR = Path(os.environ.get("WDL_RUNS_DIR", REPO / "tmp" / "wdl_runs"))
+# Absolute, as miniwdl runs in a subdirectory of it.
+RUNS_DIR = Path(os.environ.get("WDL_RUNS_DIR", REPO / "tmp" / "wdl_runs")).resolve()
 INPUT_TEMPLATES = Path(__file__).resolve().parent / "tools" / "inputs"
 FIXTURES = Path(__file__).resolve().parent / "tools" / "fixtures"
 
@@ -246,7 +247,7 @@ def _run_miniwdl(wdl_path, task, inputs, label, run_dir, timeout, cpu_max, memor
     out_json = run_dir / "outputs.json"
 
     cmd = [_find_miniwdl(), "run", str(wdl_path), "-i", str(inputs_json),
-           "-d", str(run_dir / "."), "-o", str(out_json), "--verbose"]
+           "-d", str(run_dir), "-o", str(out_json), "--verbose"]
     if task:
         cmd += ["--task", task]
     if copy_input_files:

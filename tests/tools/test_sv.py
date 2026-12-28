@@ -1,15 +1,17 @@
 """Structural-variant and copy-number callers, merging, annotation and SV filters."""
 
 import csv
+import gzip
 
 import pytest
 
 from helpers import (NORMAL_SAMPLE, TUMOR_SAMPLE, assert_nonempty, assert_tsv_columns, assert_vcf,
                      count_vcf_records, info_field, known_bug, new_bug, run_tool, vcf_samples)
-from run_task import FIXTURES, TEST_INPUTS
+from run_task import TEST_INPUTS
 
 SV = TEST_INPUTS / "sv"
 SMOOVE_LIKE = SV / "smoove_like.vcf.gz"
+CNVNATOR_LIKE = SV / "cnvnator_like.vcf.gz"
 CNVNATOR_LIKE = SV / "cnvnator_like.vcf.gz"
 
 
@@ -102,12 +104,16 @@ def test_duphold():
 
 
 @pytest.mark.tier1
-def test_survivor():
-    out = run_tool("survivor", "survivor")
+def test_survivor(tmp_path):
+    plain = []  # SURVIVOR can't read gzipped VCFs
+    for src in (SMOOVE_LIKE, CNVNATOR_LIKE):
+        plain.append(tmp_path / src.stem)
+        plain[-1].write_bytes(gzip.decompress(src.read_bytes()))
+    out = run_tool("survivor", "survivor", vcfs=[str(p) for p in plain])
     _, records = assert_vcf(out["merged_vcf"], min_records=1)
     # The cnvnator-like calls repeat five of the six smoove-like calls at the same breakpoints.
-    n_smoove = count_vcf_records(FIXTURES / "smoove_like.vcf")
-    n_cnvnator = count_vcf_records(FIXTURES / "cnvnator_like.vcf")
+    n_smoove = count_vcf_records(SMOOVE_LIKE)
+    n_cnvnator = count_vcf_records(CNVNATOR_LIKE)
     assert n_smoove <= len(records) < n_smoove + n_cnvnator
     assert any(info_field(r, "SUPP") == "2" for r in records), "no call was merged across inputs"
 

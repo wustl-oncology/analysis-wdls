@@ -5,7 +5,7 @@ import itertools
 
 import pytest
 
-from helpers import assert_bam, assert_nonempty, host_samtools, open_text, run_tool
+from helpers import assert_bam, assert_nonempty, host_samtools, needs_samtools, open_text, run_tool
 from run_task import TEST_INPUTS
 
 R1 = TEST_INPUTS / "bam/tumor_R1.fastq.gz"
@@ -44,6 +44,7 @@ def _primary_count(bam):
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_sequence_align_and_tag_bam_mode():
     out = run_tool("sequence_align_and_tag", "sequenceAlignAndTag")
     bam = out["aligned_bam"]
@@ -57,6 +58,7 @@ def test_sequence_align_and_tag_bam_mode():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_sequence_align_and_tag_fastq_trimming(tmp_path):
     fq1 = _subsample(R1, tmp_path / "sub_R1.fastq.gz")
     fq2 = _subsample(R2, tmp_path / "sub_R2.fastq.gz")
@@ -66,7 +68,6 @@ def test_sequence_align_and_tag_fastq_trimming(tmp_path):
         unaligned={"sequence": {"fastq1": str(fq1), "fastq2": str(fq2)},
                    "readgroup": "@RG\\tID:rg1\\tSM:tumor\\tLB:lib1\\tPL:Illumina"},
         trimming={"adapters": str(TEST_INPUTS / "misc/adapters.fa"), "min_overlap": 7},
-        timeout=600,  # hung in CI until flexbar's update check was turned off, so stop it early
     )
     bam = out["aligned_bam"]
     assert_bam(bam)
@@ -85,6 +86,7 @@ def test_sequence_align_and_tag_fastq_trimming(tmp_path):
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_hisat2_align():
     out = run_tool("hisat2_align", "hisat2Align")
     bam = out["aligned_bam"]
@@ -108,6 +110,7 @@ def test_trim_fastq():
 
 
 @pytest.mark.tier1
+@needs_samtools
 def test_bam_to_fastq():
     out = run_tool("bam_to_fastq", "bamToFastq")
     n1, n2 = _count_fastq(out["fastq1"]), _count_fastq(out["fastq2"])

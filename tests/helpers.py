@@ -6,7 +6,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from run_task import REPO
+import pytest
+
+from run_task import REPO, TaskFailed, load_inputs, run_task, runner
 
 
 def open_text(path):
@@ -57,33 +59,34 @@ def vcf_samples(path):
     return chrom[9:]
 
 
-def assert_bam(path, tools=None):
+def assert_bam(path):
     """Check BAM/CRAM magic and, when samtools is on hand, quickcheck it."""
     assert_nonempty(path)
     with open(path, "rb") as fh:
         magic = fh.read(4)
     assert magic in (b"\x1f\x8b\x08\x04", b"CRAM"), f"{path}: not BAM/CRAM (magic {magic!r})"
-    samtools = _host_tool("samtools", tools)
-    if samtools and magic != b"CRAM":
+    samtools = host_tool("samtools")
+    if samtools:
         res = subprocess.run([samtools, "quickcheck", str(path)], capture_output=True)
         assert res.returncode == 0, f"{path}: samtools quickcheck failed"
 
 
-def bam_read_count(path, tools=None):
-    samtools = _host_tool("samtools", tools)
-    if not samtools:
-        return None
-    res = subprocess.run([samtools, "view", "-c", str(path)], capture_output=True, text=True)
-    return int(res.stdout.strip()) if res.returncode == 0 else None
+def host_tool(name):
+    """Path to a program on this machine: in tmp/conda_miniwdl if it's there, else on PATH."""
+    local = REPO / "tmp" / "conda_miniwdl" / "bin" / name
+    return str(local) if local.exists() else shutil.which(name)
 
 
-def _host_tool(name, tools=None):
-    if tools and (Path(tools) / name).exists():
-        return str(Path(tools) / name)
-    local = REPO / "tmp" / "conda_hisat2" / "bin" / name
-    if local.exists():
-        return str(local)
-    return shutil.which(name)
+# For tests that call host_samtools(), so that they skip before running a container.
+needs_samtools = pytest.mark.skipif(host_tool("samtools") is None,
+                                    reason="samtools is not installed on this machine")
+
+
+def host_samtools(*args):
+    """Run this machine's samtools and return its stdout. Mark the test with @needs_samtools."""
+    exe = host_tool("samtools")
+    assert exe, "samtools is not installed on this machine; mark this test with @needs_samtools"
+    return subprocess.run([exe, *map(str, args)], capture_output=True, text=True, check=True).stdout
 
 
 def assert_tsv_columns(path, required, sep="\t", comment=None):
@@ -123,8 +126,6 @@ def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_fil
     them, for tasks that `mv` an input file (allowed by Cromwell, refused by a mount).
     min_cores, min_memory_gb and call_cache are described in run_task().
     """
-    import pytest
-    from run_task import TaskFailed, load_inputs, run_task, runner
     try:
         return run_task(tool, task, load_inputs(tool, **overrides), name=name or tool,
                         workflow=workflow, timeout=timeout, copy_input_files=copy_input_files,
@@ -137,21 +138,52 @@ def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_fil
         raise
 
 
+_RESULTS = {}
+
+
+def cached_result(key, fn):
+    """fn()'s result, or the TaskFailed that it raised. fn runs once per process for each key.
+
+    Lets one tool's test feed its output to the tests of the tools after it. pytest-xdist workers
+    are separate processes, so give all tests that share a key the same
+    @pytest.mark.xdist_group(name): with `--dist loadgroup` they then run on one worker.
+    """
+    if key not in _RESULTS:
+        try:
+            _RESULTS[key] = fn()
+        except TaskFailed as exc:
+            _RESULTS[key] = exc
+    return _RESULTS[key]
+
+
+def own_result(key, fn):
+    """The cached result, for the test of the tool itself: a failure is raised."""
+    result = cached_result(key, fn)
+    if isinstance(result, Exception):
+        raise result
+    return result
+
+
+def upstream_result(key, fn):
+    """The cached result, for a test that only consumes it: a failure becomes a skip."""
+    result = cached_result(key, fn)
+    if isinstance(result, Exception):
+        pytest.skip(f"upstream {key} failed: {str(result).splitlines()[0]}")
+    return result
+
+
 def known_bug(reason):
     """xfail(strict=True) for a bug found by reading the WDLs. A fix flips it to XPASS, which fails."""
-    import pytest
     return pytest.mark.xfail(strict=True, reason=f"KNOWN BUG: {reason}")
 
 
 def new_bug(reason):
     """xfail(strict=False) for a WDL bug found while writing these tests."""
-    import pytest
     return pytest.mark.xfail(strict=False, reason=f"NEW BUG: {reason}")
 
 
 def missing_input(what):
     """Skip because the test_inputs bundle can't satisfy this tool."""
-    import pytest
     pytest.skip(f"missing input: {what}")
 
 
@@ -167,16 +199,6 @@ def line_count(path):
 
 def vcf_positions(path):
     return [(r[0], int(r[1])) for r in vcf_header_and_records(path)[1]]
-
-
-def host_samtools(*args, tools=None):
-    """Run host samtools and return stdout; skip the assertion step if it isn't installed."""
-    import pytest
-    exe = _host_tool("samtools", tools)
-    if not exe:
-        pytest.skip("host samtools not available for the assertion")
-    res = subprocess.run([exe, *map(str, args)], capture_output=True, text=True, check=True)
-    return res.stdout
 
 
 def info_field(record, key):
