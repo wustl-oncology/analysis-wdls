@@ -93,23 +93,18 @@ instead of Docker.
 
 ### 4. Resources
 
-The tool WDLs take optional `cores`, `memory_gb` and `preemptible_tries` inputs, whose defaults are
-the production values. The runner sets `cores` to 2 and `memory_gb` to 4 on every task that has
-them, and the commands derive their thread counts and Java heaps from those. So most tests fit in
-4 GB. Two need 6 GB: `test_manta_somatic`, because Manta reserves 4 GB for one of its steps, and
-`test_phlat`, because its index takes over 4 GB.
+The tool WDLs now take optional `cores`, `memory_gb` and `preemptible_tries` as inputs, with defaults set at
+the current production values. The test runner sets `cores` to 2 and `memory_gb` to 4 on every task that has them, so that nearly all tests fit in 4 GB. (Two tests currently need 6 GB: `test_manta_somatic`, because Manta reserves 4 GB for one of its steps, and `test_phlat`, because its index takes over 4 GB). 
 
-Give Docker at least 8 GB of memory (Docker Desktop: Settings > Resources). With 4 GB, set
-`WDL_TEST_MEMORY_GB=3` and expect `test_manta_somatic` to fail, and `test_phlat` too on Cromwell.
+When running locally, give Docker at least 8 GB of memory (Docker Desktop: Settings > Resources).
 
-On a Mac, this wrapper raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's
-already higher), then sets it to 4 GB:
+On a Mac, [with_docker_memory.sh](https://gist.github.com/chrisamiller/a3b139d2dde0d0ef618bf0e968aadec4) raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's already higher), then sets it back to what it was. Download it, then run:
 
 ```bash
-tests/scripts/with_docker_memory.sh python -m pytest -m tier1 tests
+bash with_docker_memory.sh python -m pytest -m tier1 tests
 ```
 
-Set `DOCKER_TEST_GB` and `DOCKER_IDLE_GB` for other sizes. Each change restarts Docker Desktop, so
+Set `DOCKER_TEST_GB` for another size. Each change restarts Docker Desktop, so
 the script won't make one while other containers or image builds are running.
 
 Give Docker plenty of disk too: the images for tier 1 take about 80 GB unpacked, on top of
@@ -275,7 +270,6 @@ Then set `url` in `tests/data/bundle.json` to that `https://` address and commit
 | `run_task.py` | Adds the resource inputs, runs one task with miniwdl or Cromwell, and returns outputs as absolute paths. A failure raises `TaskFailed`, with `run_dir`. |
 | `cromwell_backend.py`, `cromwell/` | The Cromwell runner: generated wrapper workflow, server, Cloud Storage upload and download; and the server configurations. |
 | `data/` | Scripts that build, check, package and download `test_inputs/`. |
-| `scripts/with_docker_memory.sh` | Gives Docker Desktop more memory while one command runs. |
 | `scripts/extract_call_options.py` | Lists how the workflows call each tool, in `tmp/call_options.json`. Handy when writing a test. |
 | `helpers.py` | `run_tool()`, which loads `tools/inputs/<tool>.json` and applies overrides (`None` drops a key). Also the VCF/BAM/TSV assertions `cached_result()` for shared upstream runs, and `known_bug`, `new_bug`, `missing_input` and `needs_samtools`. |
 | `conftest.py` | Session fixtures shared across files, such as the germline HaplotypeCaller chain. |
