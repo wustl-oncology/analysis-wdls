@@ -156,8 +156,11 @@ tests are running. That also empties the call cache, so the next run executes ev
 
 Cromwell is the production engine. With `--runner=cromwell`, pytest starts one Cromwell server for
 the session, submits each test to it as a small generated workflow, and stops it at the end. You
-need Java 17 or newer, the Python packages above (miniwdl reads the WDLs), and a Cromwell jar from
-<https://github.com/broadinstitute/cromwell/releases> (91 was tested) in `tmp/cromwell/`.
+need Java 17 or newer, the Python packages above (miniwdl reads the WDLs), and the Cromwell jar:
+
+```bash
+python3 tests/scripts/fetch_cromwell.py   # downloads 220 MB to tmp/cromwell/ and checks its sha256
+```
 
 **Locally**, in Docker, with no cloud access:
 
@@ -275,7 +278,8 @@ Running with `-rsx` lists every skip and xfail reason.
 
 - Most images are amd64 only. On an arm64 Mac they run under emulation, which is slow and lacks
   AVX. Tools that need it (flexbar in `trim_fastq` and `sequence_align_and_tag`) die with an
-  illegal instruction, and `run_tool` turns that into a skip on arm64 hosts only.
+  illegal instruction, and `run_tool` turns that into a skip, but only when the tasks run on an
+  arm64 host: on x86 and on Batch it's a failure.
 - miniwdl bind-mounts inputs, so a task that runs `mv` on an input fails with "Device or resource
   busy". Pass `copy_input_files=True` to `run_tool` for those. Cromwell doesn't need it.
 - `test_filter_vcf_coding_variant` needs internet access: `filter_vep --ontology` looks terms up

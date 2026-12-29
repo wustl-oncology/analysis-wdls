@@ -408,8 +408,7 @@ def _find_jar():
     jars = sorted((REPO / "tmp" / "cromwell").glob("cromwell-*.jar"),
                   key=lambda p: [int(n) for n in re.findall(r"\d+", p.stem)])
     if not jars:
-        raise RuntimeError("no Cromwell jar: set CROMWELL_JAR, or put cromwell-<version>.jar in tmp/cromwell/ "
-                           "(https://github.com/broadinstitute/cromwell/releases)")
+        raise RuntimeError("no Cromwell jar: run tests/scripts/fetch_cromwell.py, or set CROMWELL_JAR")
     return str(jars[-1])
 
 

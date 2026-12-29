@@ -60,6 +60,7 @@ def pytest_sessionstart(session):
             check_synced()
         if not os.environ.get("CROMWELL_URL"):
             _cromwell_server, os.environ["CROMWELL_URL"] = start_server()
+            os.environ["WDL_CROMWELL_STARTED"] = "1"  # tells helpers.py that CROMWELL_URL is ours
     except RuntimeError as exc:
         raise pytest.UsageError(str(exc)) from exc
 
@@ -70,7 +71,7 @@ def pytest_unconfigure(config):
         from cromwell_backend import stop_server
         stop_server(_cromwell_server)
         _cromwell_server = None
-        del os.environ["CROMWELL_URL"]
+        del os.environ["CROMWELL_URL"], os.environ["WDL_CROMWELL_STARTED"]
 
 
 def _container_backend():

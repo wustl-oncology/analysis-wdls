@@ -1,6 +1,7 @@
 """Assertion helpers shared by the tool tests."""
 
 import gzip
+import os
 import platform
 import shutil
 import subprocess
@@ -113,8 +114,17 @@ def assert_gzip(path):
 
 # ---------------------------------------------------------------- running and marking
 
-# What miniwdl logs when a task dies of SIGILL.
-ILLEGAL_INSTRUCTION = "command failed with exit status 132"
+# What each runner reports when a task dies of SIGILL.
+ILLEGAL_INSTRUCTION = {"miniwdl": "command failed with exit status 132",
+                       "cromwell": "exited with return code 132 "}
+
+
+def _emulated():
+    """True when tasks run on this machine and it's an ARM Mac, which emulates the amd64 images."""
+    # A Cromwell server that pytest didn't start may run its tasks anywhere.
+    local = runner() == "miniwdl" or (os.environ.get("WDL_CROMWELL_STARTED")
+                                      and not os.environ.get("WDL_GCS_ROOT"))
+    return platform.machine() == "arm64" and bool(local)
 
 
 def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_files=False,
@@ -131,8 +141,8 @@ def run_tool(tool, task, name=None, workflow=False, timeout=None, copy_input_fil
                         workflow=workflow, timeout=timeout, copy_input_files=copy_input_files,
                         min_cores=min_cores, min_memory_gb=min_memory_gb, call_cache=call_cache)
     except TaskFailed as exc:
-        # The amd64 images are emulated on an ARM Mac, and the emulator lacks AVX.
-        if runner() == "miniwdl" and platform.machine() == "arm64" and ILLEGAL_INSTRUCTION in str(exc):
+        # The emulator lacks AVX.
+        if _emulated() and ILLEGAL_INSTRUCTION[runner()] in str(exc):
             pytest.skip(f"{tool} needs CPU instructions that this ARM host can't emulate; "
                         "run it on an x86 machine")
         raise

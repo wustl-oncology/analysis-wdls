@@ -79,9 +79,6 @@ jobs:
           - {shard: sv, files: tests/tools/test_sv.py}
           - {shard: rna-hla-pvac, files: tests/tools/test_rna.py tests/tools/test_hla.py tests/tools/test_pvac_fusion.py}
     name: ${{ matrix.runner }} (${{ matrix.shard }})
-    env:
-      CROMWELL_VERSION: "91"
-      CROMWELL_SHA256: a1378c7b2df9ba8e86a82adff0e2216d44d4b39a338106e4d39a5034cece4731
     steps:
       - uses: actions/checkout@v4
       - name: Show CPU  # it varies between runners, and bwa-mem2 and flexbar depend on it
@@ -105,11 +102,7 @@ jobs:
           java-version: "17"
       - name: Download Cromwell
         if: matrix.runner == 'cromwell'
-        run: |
-          JAR=tmp/cromwell/cromwell-$CROMWELL_VERSION.jar
-          curl -fsSL --create-dirs -o "$JAR" \
-            "https://github.com/broadinstitute/cromwell/releases/download/$CROMWELL_VERSION/cromwell-$CROMWELL_VERSION.jar"
-          echo "$CROMWELL_SHA256  $JAR" | sha256sum --check
+        run: python3 tests/scripts/fetch_cromwell.py
       - uses: actions/cache/restore@v4
         id: cache
         with:
