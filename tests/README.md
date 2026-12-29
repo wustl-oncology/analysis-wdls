@@ -165,6 +165,9 @@ need Java 17 or newer, the Python packages above (miniwdl reads the WDLs), and a
 pytest --runner=cromwell tests/tools/test_bam_processing.py
 ```
 
+Each task gets a copy of its inputs, and is held to the `cpu` and `memory` in its `runtime` block. One
+that uses more memory than that is killed, as on Batch. miniwdl limits only the CPUs.
+
 **On Google Cloud Batch**, which `WDL_GCS_ROOT` selects:
 
 ```bash
@@ -206,8 +209,8 @@ pass `preemptible_tries=0`. `applyBqsr` in `bqsr.wdl` ignores it and asks for a 
 ## CI
 
 - `.github/workflows/tool-tests.yaml` runs on pull requests that touch the tools or the tests. It
-  runs tier 1 with miniwdl, in seven shards, and a few of the same tests on a local Cromwell. Tier 2
-  isn't in it, because every tier 2 test still skips for lack of data.
+  runs tier 1 twice, with miniwdl and on a local Cromwell, each in seven shards. Tier 2 isn't in it,
+  because every tier 2 test still skips for lack of data.
 - `.github/workflows/verify.yaml` checks the syntax of the WDLs, and that `workflows.zip` matches
   `definitions/`. If it doesn't, run `./zip_wdls.sh` and commit the result.
 

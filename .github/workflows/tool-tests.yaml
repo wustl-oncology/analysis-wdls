@@ -1,5 +1,5 @@
-# Runs the tier 1 tool tests (tests/README.md) with miniwdl, and a few of them on Cromwell, the engine
-# used in production, with its local Docker backend.
+# Runs the tier 1 tool tests (tests/README.md) twice: with miniwdl, and on Cromwell, the engine used in
+# production, with its local Docker backend.
 #
 # There is no job for tier 2 yet. The bundle lacks the data for all of its tests, so they would only
 # skip. Once some can run, add a job with `pytest -m tier2`.
@@ -67,8 +67,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        runner: [miniwdl, cromwell]
         # One shard per group of Docker images, so that each fits on a runner's disk.
-        include:
+        shard: [aligners, bam-qc, annotation-text, vcf-filtering, variant-calling, sv, rna-hla-pvac]
+        include:  # adds each shard's test files, for both runners
           - {shard: aligners, files: tests/tools/test_alignment.py tests/tools/test_bisulfite.py}
           - {shard: bam-qc, files: tests/tools/test_bam_processing.py tests/tools/test_qc.py}
           - {shard: annotation-text, files: tests/tools/test_annotation_text.py tests/tools/test_misc.py}
@@ -76,7 +78,10 @@ jobs:
           - {shard: variant-calling, files: tests/tools/test_variant_calling.py}
           - {shard: sv, files: tests/tools/test_sv.py}
           - {shard: rna-hla-pvac, files: tests/tools/test_rna.py tests/tools/test_hla.py tests/tools/test_pvac_fusion.py}
-    name: tier1 (${{ matrix.shard }})
+    name: ${{ matrix.runner }} (${{ matrix.shard }})
+    env:
+      CROMWELL_VERSION: "91"
+      CROMWELL_SHA256: a1378c7b2df9ba8e86a82adff0e2216d44d4b39a338106e4d39a5034cece4731
     steps:
       - uses: actions/checkout@v4
       - name: Show CPU  # it varies between runners, and bwa-mem2 and flexbar depend on it
@@ -93,68 +98,13 @@ jobs:
           pip install -r tests/requirements.txt
           sudo apt-get update -q
           sudo apt-get install -y -q samtools bcftools tabix
-      - uses: actions/cache/restore@v4
-        id: cache
-        with:
-          path: test_inputs
-          key: test-inputs-${{ needs.data.outputs.sha256 }}
-      - name: Download the test data  # only if the cache has dropped it since the first job
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: python3 tests/data/bundle.py fetch
-      - name: Run tests  # two at a time, as each task gets 2 of the runner's 4 CPUs
-        env:
-          WDL_TASK_TIMEOUT: 1800  # includes the time to pull an image
-        run: |
-          python3 tests/data/check_inputs.py
-          pytest -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 --junitxml=tier1.xml ${{ matrix.files }}
-      - name: Show disk use  # for information only, so it must not fail the job
-        if: always()
-        continue-on-error: true
-        run: |
-          df -h /
-          docker system df
-      - name: Collect logs
-        if: failure()
-        run: |
-          mkdir -p tmp/wdl_runs  # it's missing if an earlier step failed
-          find tmp/wdl_runs -type f \( -name 'std*.txt' -o -name command -o -name '*.log' -o -name '*.json' \) \
-            -size -5M -print0 | tar czf logs.tar.gz --null -T -
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tier1-${{ matrix.shard }}
-          path: |
-            tier1.xml
-            logs.tar.gz
-          if-no-files-found: ignore
-
-  cromwell:
-    needs: data
-    if: needs.data.outputs.available == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      CROMWELL_VERSION: "91"
-      CROMWELL_SHA256: a1378c7b2df9ba8e86a82adff0e2216d44d4b39a338106e4d39a5034cece4731
-    steps:
-      - uses: actions/checkout@v4
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: |
-          pip install -r tests/requirements.txt
-          sudo apt-get update -q
-          sudo apt-get install -y -q samtools bcftools tabix
       - uses: actions/setup-java@v4
+        if: matrix.runner == 'cromwell'
         with:
           distribution: temurin
           java-version: "17"
       - name: Download Cromwell
+        if: matrix.runner == 'cromwell'
         run: |
           JAR=tmp/cromwell/cromwell-$CROMWELL_VERSION.jar
           curl -fsSL --create-dirs -o "$JAR" \
@@ -168,13 +118,15 @@ jobs:
       - name: Download the test data  # only if the cache has dropped it since the first job
         if: steps.cache.outputs.cache-hit != 'true'
         run: python3 tests/data/bundle.py fetch
-      - name: Run tests
+      - name: Run tests  # two at a time, as each task gets 2 of the runner's 4 CPUs
         env:
-          WDL_CROMWELL_TIMEOUT: 3600  # includes the time to pull an image
+          # Seconds for one test, including the time to pull an image: miniwdl's, then Cromwell's.
+          WDL_TASK_TIMEOUT: 1800
+          WDL_CROMWELL_TIMEOUT: 1800
         run: |
           python3 tests/data/check_inputs.py
-          pytest --runner=cromwell -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 --junitxml=cromwell.xml \
-            tests/tools/test_bam_processing.py tests/tools/test_misc.py
+          pytest --runner=${{ matrix.runner }} -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 \
+            --junitxml=tier1.xml ${{ matrix.files }}
       - name: Show disk use  # for information only, so it must not fail the job
         if: always()
         continue-on-error: true
@@ -185,13 +137,13 @@ jobs:
         if: failure()
         run: |
           mkdir -p tmp/wdl_runs  # it's missing if an earlier step failed
-          find tmp/wdl_runs -type f \( -name 'std*' -o -name 'script*' -o -name rc -o -name '*.log' -o -name '*.json' \) \
-            -size -5M -print0 | tar czf logs.tar.gz --null -T -
+          find tmp/wdl_runs -type f \( -name 'std*' -o -name command -o -name 'script*' -o -name rc \
+            -o -name '*.log' -o -name '*.json' \) -size -5M -print0 | tar czf logs.tar.gz --null -T -
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cromwell
+          name: ${{ matrix.runner }}-${{ matrix.shard }}
           path: |
-            cromwell.xml
+            tier1.xml
             logs.tar.gz
           if-no-files-found: ignore
