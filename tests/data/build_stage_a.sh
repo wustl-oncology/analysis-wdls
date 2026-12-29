@@ -6,9 +6,14 @@
 # Idempotent: skips any output that already exists. Re-run after deleting a file to rebuild it.
 set -euo pipefail
 
-# Both paths are on the WashU cluster. To build from other copies, set REF and RES.
-REF=${REF:-/storage1/fs1/timley/Active/aml_ppg/analysis/tmp/reference_bundles/human_GRCh38_ens105}
-RES=${RES:-/storage1/fs1/timley/Active/aml_ppg/gms_data/model_data/0f64bc9e533e4126ab37eb8856c33ea6/buildb0e2a988c6a442b8be0136db8f543733/results}
+# path to a "reference bundle". For this build, we used
+# /storage1/fs1/timley/Active/aml_ppg/analysis/tmp/reference_bundles/human_GRCh38_ens105
+# many of the steps are documented at https://github.com/genome/analysis-workflows/wiki/Gathering-input-files
+REF=${REF:?set REF to a reference bundle} #/path/to/refbundle
+# path to a somatic build that contains tumor normal crams and somatic pipeline results
+# for this run, we used the HCC1395 cell line, with data from
+# /storage1/fs1/timley/Active/aml_ppg/gms_data/model_data/0f64bc9e533e4126ab37eb8856c33ea6/buildb0e2a988c6a442b8be0136db8f543733/results
+RES=${RES:?set RES to the results of a somatic build} #/path/to/somatic_build
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=$REPO/test_inputs
 SAMTOOLS=${SAMTOOLS:-samtools}

@@ -53,11 +53,9 @@ fi
 if need "$OUT/ref/hisat2/mini.8.ht2"; then
   log "hisat2-build"
   : > "$OUT/ref/hisat2/mini"   # the WDL passes the index prefix as its own File
-  if ! "${DOCKER[@]}" mgibio/hisat2-sambamba:0.1 \
-        /bin/bash -c "hisat2-build -p 2 ref/mini.fa ref/hisat2/mini" > "$OUT/ref/hisat2/build.log" 2>&1; then
-    log "  image hisat2-build failed; using hisat2-build from PATH"
-    hisat2-build -p 4 "$FA" "$OUT/ref/hisat2/mini" > "$OUT/ref/hisat2/build.log" 2>&1
-  fi
+  "${DOCKER[@]}" mgibio/hisat2-sambamba:0.1 \
+    /bin/bash -c "hisat2-build -p 2 ref/mini.fa ref/hisat2/mini" > "$OUT/ref/hisat2/build.log" 2>&1 \
+    || { log "  hisat2-build failed; see $OUT/ref/hisat2/build.log"; exit 1; }
 fi
 
 if need "$OUT/ref/biscuit/mini.fa.bis.pac"; then

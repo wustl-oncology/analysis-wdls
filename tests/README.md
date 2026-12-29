@@ -1,12 +1,9 @@
 # Tool tests
 
-Each of the 126 WDL 1.0 tools in `definitions/tools/` has at least one pytest test in
-`tests/tools/`. A test runs one task on the small chr17 bundle in `test_inputs/` and checks the
-outputs. Tasks run through miniwdl by default, or through Cromwell, either locally or on Google
-Cloud Batch (see "Running on Cromwell"). Each test asserts that every output exists, is
-non-empty and is well-formed (valid VCF/BAM/TSV/gzip). It also checks one cheap real property,
-such as the TP53 hotspot (chr17:7675088 C>T) being called, records surviving a filter, or a
-sample being renamed.
+Each of the WDL 1.0 tools in `definitions/tools/` has at least one pytest test in `tests/tools/`. A test runs one task on the tiny chr17 bundle in `test_inputs/` and checks the outputs. Tasks run through miniwdl by default, or through Cromwell, either locally or on Google Cloud Batch (see "Running on Cromwell"). Each test asserts that every output exists, is
+non-empty and is well-formed (valid VCF/BAM/TSV/gzip). It also checks one cheap real property, such as the TP53 hotspot (chr17:7675088 C>T) being called, records surviving a filter, or a sample being renamed.  
+
+**These tests can be and should be made more comprehensive, but this is a starting point!**
 
 ## Setup (once per machine)
 
@@ -26,23 +23,26 @@ for samtools in `tmp/conda_miniwdl/bin`, then on `PATH`.
 
 ### 2. Test data (`test_inputs/`, ~460 MB, not in git)
 
-`test_inputs/` is gitignored, so a fresh clone doesn't have it. Download it, then verify it:
+The test data is large enough that we don't want to keep it in git, so we have to download it to the `test_inputs/` folder, then verify it:
 
 ```bash
-python3 tests/data/bundle.py fetch        # downloads about 390 MB and checks its sha256
+python3 tests/data/bundle.py fetch        # downloads data and checks its sha256
 python3 tests/data/check_inputs.py        # must print "OK"
 ```
 
-If you're changing the data, or are offline, copy the folder from a machine that has it instead:
-`rsync -a <host>:/path/to/analysis-wdls/test_inputs/ test_inputs/`.
-
 You only need to rebuild it to change what's in it. Run `tests/data/build_stage_a.sh`, then
 `build_stage_b.sh`. Each skips the files that exist, so delete the ones to rebuild.
+- For build_stage_a.sh, first set paths to a [reference bundle](https://github.com/genome/analysis-workflows/wiki/Gathering-input-files) (`REF`) and to completed somatic pipeline results (`RES`). Example:
+
+```bash
+REF="/storage1/fs1/timley/Active/aml_ppg/analysis/tmp/reference_bundles/human_GRCh38_ens105" \
+RES="/storage1/fs1/timley/Active/aml_ppg/gms_data/model_data/0f64bc9e533e4126ab37eb8856c33ea6/buildb0e2a988c6a442b8be0136db8f543733/results" \
+bash tests/data/build_stage_a.sh
+```
+
 - Both use `samtools`, `tabix` and `bgzip` from `PATH`. Stage B also needs Docker for the
-  aligner indexes, and `hisat2-build` in case the one in the image fails. Set `SAMTOOLS`, `TABIX` or
-  `BGZIP` to use another copy.
-- Stage A reads the reference bundle and the HCC1395 results from `$REF` and `$RES`, whose defaults
-  are at the top of the script. It also expects the HLA-region CRAMs in `tmp/hla_typing/`.
+  aligner indexes. Set `SAMTOOLS`, `TABIX` or `BGZIP` to use another copy.
+- Stage A also expects the HLA-region CRAMs in `tmp/hla_typing/`.
 - Stage B expects the RNA BAM in `tmp/RNAseq_Tumor/`.
 
 ### 3. Container runtime
