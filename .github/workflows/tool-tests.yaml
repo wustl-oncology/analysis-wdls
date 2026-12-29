@@ -107,8 +107,9 @@ jobs:
         run: |
           python3 tests/data/check_inputs.py
           pytest -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 --junitxml=tier1.xml ${{ matrix.files }}
-      - name: Show disk use
+      - name: Show disk use  # for information only, so it must not fail the job
         if: always()
+        continue-on-error: true
         run: |
           df -h /
           docker system df
@@ -174,8 +175,9 @@ jobs:
           python3 tests/data/check_inputs.py
           pytest --runner=cromwell -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 --junitxml=cromwell.xml \
             tests/tools/test_bam_processing.py tests/tools/test_misc.py
-      - name: Show disk use
+      - name: Show disk use  # for information only, so it must not fail the job
         if: always()
+        continue-on-error: true
         run: |
           df -h /
           docker system df
