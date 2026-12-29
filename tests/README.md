@@ -1,9 +1,25 @@
-# Tool tests
+# WDL Tests
 
 Each of the WDL 1.0 tools in `definitions/tools/` has at least one pytest test in `tests/tools/`. A test runs one task on the tiny chr17 bundle in `test_inputs/` and checks the outputs. Tasks run through miniwdl by default, or through Cromwell, either locally or on Google Cloud Batch (see "Running on Cromwell"). Each test asserts that every output exists, is
 non-empty and is well-formed (valid VCF/BAM/TSV/gzip). It also checks one cheap real property, such as the TP53 hotspot (chr17:7675088 C>T) being called, records surviving a filter, or a sample being renamed.  
 
 **These tests can be and should be made more comprehensive, but this is a starting point!**
+
+## Contents
+
+- [Setup (once per machine)](#setup-once-per-machine)
+  - [Python environment](#1-python-environment)
+  - [Test data](#2-test-data)
+    - [Rebuilding test data](#rebuilding-test-data)
+  - [Container runtime](#3-container-runtime)
+  - [Resources](#4-resources)
+- [Running](#running)
+- [Running on Cromwell](#running-on-cromwell)
+- [CI](#ci)
+- [Layout](#layout)
+- [Skips and expected failures](#skips-and-expected-failures)
+- [To fix in the next pass](#to-fix-in-the-next-pass)
+- [Environment limits](#environment-limits)
 
 ## Setup (once per machine)
 
@@ -21,15 +37,16 @@ pip install -r tests/requirements.txt
 The tests look for miniwdl at `$MINIWDL`, then in `tmp/conda_miniwdl/bin`, then on `PATH`. They look
 for samtools in `tmp/conda_miniwdl/bin`, then on `PATH`.
 
-### 2. Test data (`test_inputs/`, ~460 MB, not in git)
+### 2. Test data
 
-The test data is large enough that we don't want to keep it in git, so we have to download it to the `test_inputs/` folder, then verify it:
+The test data is large enough (~400 MB) that we don't want to keep it in git, so we download it to the `test_inputs/` folder, then verify it:
 
 ```bash
 python3 tests/data/bundle.py fetch        # downloads data and checks its sha256
 python3 tests/data/check_inputs.py        # must print "OK"
 ```
-### Rebuilding test data
+#### Rebuilding test data
+
 You only need to rebuild the test data to change what's in it. `tests/data/build_inputs.py` subsets data from real pipeline inputs and results to get tiny test files (we use the HCC1395 cell line), then makes the additional inputs from those. It skips the files that exist, so delete anything that you want to rebuild.
 
 Set these paths:
@@ -49,15 +66,16 @@ RNA="tmp/RNAseq_Tumor/aligned/RNAseq_Tumor.bam" \
 python3 tests/data/build_inputs.py
 ```
 
-- It checks everything before it builds anything, and lists all the problems at once. A path is only
-  required if a missing file needs it.
-- `--dry-run` shows what would be built. `--out DIR` builds in another folder.
+- It checks all the inputs before it builds anything, and lists all the problems. A path is only required if a missing file needs it.
+
+- `--dry-run` shows what would be built. `--out DIR` builds in a different folder.
 - It uses `samtools` (1.17 or later), `bcftools`, `tabix` and `bgzip` from `PATH`. Set `SAMTOOLS`,
-  `BCFTOOLS`, `TABIX` or `BGZIP` to use another copy. It also needs Docker, for the
+  `BCFTOOLS`, `TABIX` or `BGZIP` to use a copy not in your PATH. It also needs Docker, for the
   aligner indexes and to run OptiType and PHLAT. PHLAT takes about 4.4 GB of memory. Docker Desktop
   with 4 GB can still run it, by using swap.
+
 - A full build takes about 5 minutes if the inputs are on a local disk and the Docker images are already
-  downloaded. Four of those are OptiType and PHLAT. The PHLAT image is 9 GB.
+  downloaded. Four of those are for OptiType and PHLAT. The PHLAT image is 9 GB.
 
 ### 3. Container runtime
 
@@ -71,9 +89,7 @@ export SINGULARITY_CACHEDIR=/some/scratch/singularity_cache  # image cache; need
 ```
 
 With a non-Docker backend, the conftest checks for `singularity`/`apptainer`/`podman` on `PATH`
-instead of Docker. `test_bisulfite.py` also calls `docker run` itself, as a workaround for the biscuit
-WDL bugs, whichever runner or backend you use. On a machine without Docker, the tests that need that
-step (`test_biscuit_markdup`, `test_biscuit_pileup` and `test_bisulfite_vcf2bed`) skip.
+instead of Docker.
 
 ### 4. Resources
 
@@ -286,8 +302,40 @@ consumers skip, naming the upstream failure, rather than failing too.
   - the HLA-HD test isn't written yet (the bundle has HLA reads for it)
   - no graft/host BAMs for xenosplit
   - two tools that no workflow references
+- **Broken bisulfite tools** are skipped for now. See "To fix in the next pass".
 
 Running with `-rsx` lists every skip and xfail reason.
+
+## To fix in the next pass
+
+These are bugs in `definitions/`, not in the tests. Fix them together, in a separate branch.
+
+**Bisulfite tools.** `bisulfite.wdl` can't finish until these are fixed. Each step feeds the next (align,
+markdup, pileup, vcf2bed), so the tests of all four are skipped. Nothing is known to be
+wrong with `biscuit_markdup.wdl` and `bisulfite_vcf2bed.wdl` themselves.
+
+- [ ] `biscuit_align.wdl` takes the index as one file, `reference_index`. Declare its companion files too
+      (`.bis.amb`, `.bis.ann`, `.bis.pac`, `.dau.bwt`, `.dau.sa`, `.par.bwt`, `.par.sa`). Without them,
+      biscuit stops with "fail to locate the index files".
+- [ ] `biscuit_pileup.wdl` writes `out.vcf` but declares `output.vcf`, so the task always fails.
+- [ ] `biscuit_pileup.wdl` doesn't take a BAM index, so biscuit logs "Cannot find index" and the VCF has
+      no records. In `bisulfite.wdl` its BAM comes from `merge_bams.wdl`, which doesn't make an index either.
+- [ ] Pass the new files through `bisulfite.wdl` and `bam_to_trimmed_fastq_and_biscuit_alignments.wdl`.
+- [ ] Add the new inputs to `tools/inputs/biscuit_*.json` and `_pileup()`, then remove the
+      `_skip_until_fixed` marks in `test_bisulfite.py`.
+
+**Other broken tools.** Each has a test marked `known_bug` or `new_bug`, with the file, line and cause in
+the reason. To list them: `grep -rnE -A3 '^@(known|new)_bug' tests/tools`.
+
+- [ ] `add_string_at_line.wdl`
+- [ ] `add_string_at_line_bgzipped.wdl`
+- [ ] `bcftools_merge.wdl`
+- [ ] `cnvkit_vcf_export.wdl`
+- [ ] `duphold.wdl`
+- [ ] `gatk_haplotype_caller.wdl`
+- [ ] `merge_bams.wdl`
+- [ ] `smoove.wdl` (two bugs)
+- [ ] `varscan_process_somatic.wdl`
 
 ## Environment limits
 
