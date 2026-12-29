@@ -6,7 +6,7 @@ cytosines are converted to T at --conv; CpG cytosines stay C (methylated) at --m
 R1 is the converted strand read 5'->3'; R2 is the reverse complement of its other end.
 Output: <out>_R1.fastq.gz and <out>_R2.fastq.gz. Standard library only.
 """
-import argparse, gzip, random
+import argparse, gzip, io, random
 
 COMP = str.maketrans("ACGTNacgtn", "TGCANtgcan")
 
@@ -60,7 +60,11 @@ def main():
     region = read_region(a.fasta, a.chrom, a.start, a.end)
     qual = "I" * a.read_len
     n = 0
-    with gzip.open(a.out + "_R1.fastq.gz", "wt") as r1, gzip.open(a.out + "_R2.fastq.gz", "wt") as r2:
+
+    def fastq_gz(read):  # like gzip.open, but with a fixed time, so the same data always gives the same bytes
+        return io.TextIOWrapper(gzip.GzipFile(f"{a.out}_R{read}.fastq.gz", "wb", mtime=0))
+
+    with fastq_gz(1) as r1, fastq_gz(2) as r2:
         while n < a.pairs:
             flen = max(a.read_len + 20, int(rng.gauss(a.frag_mean, 40)))
             p = rng.randrange(0, len(region) - flen)

@@ -29,21 +29,35 @@ The test data is large enough that we don't want to keep it in git, so we have t
 python3 tests/data/bundle.py fetch        # downloads data and checks its sha256
 python3 tests/data/check_inputs.py        # must print "OK"
 ```
+### Rebuilding test data
+You only need to rebuild the test data to change what's in it. `tests/data/build_inputs.py` subsets data from real pipeline inputs and results to get tiny test files (we use the HCC1395 cell line), then makes the additional inputs from those. It skips the files that exist, so delete anything that you want to rebuild.
 
-You only need to rebuild it to change what's in it. Run `tests/data/build_stage_a.sh`, then
-`build_stage_b.sh`. Each skips the files that exist, so delete the ones to rebuild.
-- For build_stage_a.sh, first set paths to a [reference bundle](https://github.com/genome/analysis-workflows/wiki/Gathering-input-files) (`REF`) and to completed somatic pipeline results (`RES`). Example:
+Set these paths:
+
+| Variable | Path to |
+|---|---|
+| `REF` | a [reference bundle](https://github.com/genome/analysis-workflows/wiki/Gathering-input-files) |
+| `RES` | completed somatic pipeline results |
+| `RNA` | an aligned RNA-seq BAM, with its index |
+
+Example:
 
 ```bash
 REF="/storage1/fs1/timley/Active/aml_ppg/analysis/tmp/reference_bundles/human_GRCh38_ens105" \
 RES="/storage1/fs1/timley/Active/aml_ppg/gms_data/model_data/0f64bc9e533e4126ab37eb8856c33ea6/buildb0e2a988c6a442b8be0136db8f543733/results" \
-bash tests/data/build_stage_a.sh
+RNA="tmp/RNAseq_Tumor/aligned/RNAseq_Tumor.bam" \
+python3 tests/data/build_inputs.py
 ```
 
-- Both use `samtools`, `tabix` and `bgzip` from `PATH`. Stage B also needs Docker for the
-  aligner indexes. Set `SAMTOOLS`, `TABIX` or `BGZIP` to use another copy.
-- Stage A also expects the HLA-region CRAMs in `tmp/hla_typing/`.
-- Stage B expects the RNA BAM in `tmp/RNAseq_Tumor/`.
+- It checks everything before it builds anything, and lists all the problems at once. A path is only
+  required if a missing file needs it.
+- `--dry-run` shows what would be built. `--out DIR` builds in another folder.
+- It uses `samtools` (1.17 or later), `bcftools`, `tabix` and `bgzip` from `PATH`. Set `SAMTOOLS`,
+  `BCFTOOLS`, `TABIX` or `BGZIP` to use another copy. It also needs Docker, for the
+  aligner indexes and to run OptiType and PHLAT. PHLAT takes about 4.4 GB of memory. Docker Desktop
+  with 4 GB can still run it, by using swap.
+- A full build takes about 5 minutes if the inputs are on a local disk and the Docker images are already
+  downloaded. Four of those are OptiType and PHLAT. The PHLAT image is 9 GB.
 
 ### 3. Container runtime
 
@@ -66,10 +80,11 @@ step (`test_biscuit_markdup`, `test_biscuit_pileup` and `test_bisulfite_vcf2bed`
 The tool WDLs take optional `cores`, `memory_gb` and `preemptible_tries` inputs, whose defaults are
 the production values. The runner sets `cores` to 2 and `memory_gb` to 4 on every task that has
 them, and the commands derive their thread counts and Java heaps from those. So most tests fit in
-4 GB. `test_manta_somatic` needs 6 GB, because Manta reserves 4 GB for one of its steps.
+4 GB. Two need 6 GB: `test_manta_somatic`, because Manta reserves 4 GB for one of its steps, and
+`test_phlat`, because its index takes over 4 GB.
 
 Give Docker at least 8 GB of memory (Docker Desktop: Settings > Resources). With 4 GB, set
-`WDL_TEST_MEMORY_GB=3` and expect `test_manta_somatic` to fail.
+`WDL_TEST_MEMORY_GB=3` and expect `test_manta_somatic` to fail, and `test_phlat` too on Cromwell.
 
 On a Mac, this wrapper raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's
 already higher), then sets it to 4 GB:
@@ -81,7 +96,7 @@ tests/scripts/with_docker_memory.sh python -m pytest -m tier1 tests
 Set `DOCKER_TEST_GB` and `DOCKER_IDLE_GB` for other sizes. Each change restarts Docker Desktop, so
 the script won't make one while other containers or image builds are running.
 
-Give Docker plenty of disk too: the images for tier 1 take about 70 GB unpacked, on top of
+Give Docker plenty of disk too: the images for tier 1 take about 80 GB unpacked, on top of
 whatever else you keep there. When Docker's disk is full, miniwdl reports "docker image not found"
 instead of the real cause. If you see that for an image that exists, run
 `docker pull --platform linux/amd64 <image>` by hand, which prints the actual error.
@@ -268,7 +283,7 @@ consumers skip, naming the upstream failure, rather than failing too.
   - no VEP cache
   - no STAR/CTAT or AGFusion databases
   - no QCannotation
-  - the HLA BAMs have no chr6
+  - the HLA-HD test isn't written yet (the bundle has HLA reads for it)
   - no graft/host BAMs for xenosplit
   - two tools that no workflow references
 

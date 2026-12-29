@@ -4,8 +4,6 @@ import pytest
 
 from helpers import missing_input, run_tool
 
-NO_CHR6 = "the HLA test BAMs (test_inputs/hla) have no chr6 reads, so there is nothing to type"
-
 EXPECTED_ALLELES = [
     "HLA-A*11:01", "HLA-A*29:02", "HLA-B*08:01", "HLA-B*45:01", "HLA-C*07:01", "HLA-C*06:02",
     "DQA1*05:01", "DQA1*05:01", "DQB1*02:01", "DQB1*03:02", "DRB1*03:01", "DRB1*04:03",
@@ -13,19 +11,47 @@ EXPECTED_ALLELES = [
 ]
 
 
-@pytest.mark.tier2
+# The typing tests use the tumor, which has two alleles of most genes. The normal cell line has lost a
+# copy of 6p, so it has only one. The inputs are BAMs, which both scripts accept in place of a CRAM.
+
+@pytest.mark.tier1
+@pytest.mark.slow
 def test_optitype_dna():
-    missing_input(NO_CHR6)
+    out = run_tool("optitype_dna", "optitypeDna")
+    header, *calls = [ln.rstrip("\n").split("\t") for ln in open(out["optitype_tsv"])]
+    assert len(calls) == 1
+    call = dict(zip(header, calls[0]))
+    # The order of the two alleles of a gene has no meaning.
+    assert {gene: sorted([call[gene + "1"], call[gene + "2"]]) for gene in "ABC"} == {
+        "A": ["A*11:01", "A*29:02"],
+        "B": ["B*08:01", "B*45:01"],
+        "C": ["C*06:02", "C*07:01"],
+    }
+    assert float(call["Reads"]) > 100
+    with open(out["optitype_plot"], "rb") as fh:
+        assert fh.read(5) == b"%PDF-"
 
 
-@pytest.mark.tier2
+@pytest.mark.tier1
+@pytest.mark.slow
 def test_phlat():
-    missing_input(NO_CHR6)
+    # bowtie2 takes about 4.4 GB, nearly all of it for the index in the image.
+    out = run_tool("phlat", "phlat", min_memory_gb=6)
+    header, *rows = [ln.split() for ln in open(out["phlat_summary"]) if ln.strip()]
+    assert header == ["Locus", "Allele1", "Allele2", "LLtot", "pval1", "pval2"]
+    assert {row[0]: sorted(row[1:3]) for row in rows} == {
+        "HLA_A": ["A*11:01:01", "A*29:02:01"],
+        "HLA_B": ["B*08:01:01", "B*45:01"],
+        "HLA_C": ["C*06:02:01", "C*07:01:01"],
+        "HLA_DQA1": ["DQA1*05:01:01", "DQA1*05:01:01"],
+        "HLA_DQB1": ["DQB1*02:01:01", "DQB1*03:02:01"],
+        "HLA_DRB1": ["DRB1*03:01:01", "DRB1*04:03:01"],
+    }
 
 
 @pytest.mark.tier2
 def test_hlahd_dna():
-    missing_input(NO_CHR6)
+    missing_input("no test yet: test_inputs/hla has the reads, but nothing runs HLA-HD on them")
 
 
 @pytest.mark.tier1

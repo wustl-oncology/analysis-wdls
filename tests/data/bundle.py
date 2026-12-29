@@ -24,6 +24,16 @@ def sha256(path):
     return h.hexdigest()
 
 
+def data_files(root):
+    """The files under root that belong in manifest.json: all but itself, logs and dotfiles."""
+    found = []
+    for folder, subfolders, names in os.walk(root):
+        subfolders[:] = [s for s in subfolders if s[0] != "."]
+        found += [os.path.relpath(os.path.join(folder, name), root) for name in names
+                  if name[0] != "." and not name.endswith(".log")]
+    return sorted(set(found) - {"manifest.json"})
+
+
 def pack(archive):
     root = os.path.join(REPO, "test_inputs")
     names = ["manifest.json"] + sorted(json.load(open(os.path.join(root, "manifest.json"))))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sanity-check test_inputs/ against manifest.json.
+"""Sanity-check test_inputs/ (or the folder given as an argument) against its manifest.json.
 
 Checks: every manifest file exists with the recorded size and sha256; no other files are there (logs
 and dotfiles aside); BAM/CRAM pass samtools quickcheck;
@@ -8,7 +8,7 @@ bcftools on PATH. Exit status is non-zero on any failure.
 """
 import json, os, subprocess, sys
 
-from bundle import sha256
+from bundle import data_files, sha256
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test_inputs")
 BUDGET_MB = 500
@@ -22,15 +22,9 @@ def run(cmd):
 
 
 def main():
-    root = os.path.normpath(ROOT)
+    root = os.path.normpath(sys.argv[1] if len(sys.argv) > 1 else ROOT)
     entries = json.load(open(os.path.join(root, "manifest.json")))
-    fails, total = [], 0
-    for folder, _, names in os.walk(root):
-        for name in names:
-            rel = os.path.relpath(os.path.join(folder, name), root)
-            # the same exceptions as in build_stage_b.sh, which writes the manifest
-            if rel not in entries and rel != "manifest.json" and not name.endswith(".log") and name[0] != ".":
-                fails.append(f"not in manifest.json: {rel}")
+    fails, total = [f"not in manifest.json: {rel}" for rel in data_files(root) if rel not in entries], 0
     for rel, meta in entries.items():
         p = os.path.join(root, rel)
         if not os.path.exists(p):
