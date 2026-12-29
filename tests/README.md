@@ -34,6 +34,8 @@ export PATH=$PWD/tmp/conda_miniwdl/bin:$PATH
 pip install -r tests/requirements.txt
 ```
 
+Run the `export PATH` line again in each new terminal, from the top of the repo.
+
 The tests look for miniwdl at `$MINIWDL`, then in `tmp/conda_miniwdl/bin`, then on `PATH`. They look
 for samtools in `tmp/conda_miniwdl/bin`, then on `PATH`.
 
@@ -130,17 +132,17 @@ run the suite on a workstation that has Docker.
 
 ```bash
 # Everything that can run on a laptop (needs Docker; images are pulled on first use)
-tmp/conda_miniwdl/bin/pytest -m tier1
+pytest -m tier1
 
 # One family, or one test
-tmp/conda_miniwdl/bin/pytest tests/tools/test_vcf_filtering.py
-tmp/conda_miniwdl/bin/pytest tests/tools/test_rna.py::test_kallisto
+pytest tests/tools/test_vcf_filtering.py
+pytest tests/tools/test_rna.py::test_kallisto
 
 # Skip the multi-minute callers
-tmp/conda_miniwdl/bin/pytest -m "tier1 and not slow"
+pytest -m "tier1 and not slow"
 
 # Two tests at a time (each needs its own 4 GB)
-tmp/conda_miniwdl/bin/pytest -m tier1 -n 2 --dist loadgroup
+pytest -m tier1 -n 2 --dist loadgroup
 ```
 
 Always use `--dist loadgroup` with `-n`. It keeps the tests that share an upstream run on one worker.
