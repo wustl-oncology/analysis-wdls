@@ -225,7 +225,7 @@ task applyBqsr {
   Int space_needed_gb = 10 + round(size([bqsr_table, reference, reference_fai, reference_dict], "GB") + size([bam, bam_bai], "GB") * 2)
   Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "broadinstitute/gatk:4.1.8.1"
     memory: "~{memory_gb}GB"

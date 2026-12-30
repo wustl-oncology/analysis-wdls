@@ -224,7 +224,7 @@ prefixes after a few days does it for you. Keep the test data that `sync` upload
 `test_inputs/` and `fixtures/`. A rule that deleted it would mean another `sync` before the next run.
 
 Outputs are downloaded to the run directory, so the assertions are the same as with miniwdl. Tests
-pass `preemptible_tries=0`. `applyBqsr` in `bqsr.wdl` ignores it and asks for a preemptible VM.
+pass `preemptible_tries=0`.
 
 | Variable | Default | Meaning |
 |---|---|---|
