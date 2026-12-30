@@ -83,10 +83,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Show CPU  # it varies between runners, and bwa-mem2 and flexbar depend on it
         run: lscpu
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
+      - name: Show free disk space  # the largest shard uses about 40 GB
+        run: df -h /
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
