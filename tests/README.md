@@ -100,42 +100,26 @@ the current production values. The test runner sets `cores` to 2 and `memory_gb`
 
 When running locally, give Docker at least 8 GB of memory (Docker Desktop: Settings > Resources).
 
-On a Mac, [with_docker_memory.sh](https://gist.github.com/chrisamiller/a3b139d2dde0d0ef618bf0e968aadec4) raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's already higher), then sets it back to what it was. Download it, then run:
+> [!NOTE]
+> On a Mac, [with_docker_memory.sh](https://gist.github.com/chrisamiller/a3b139d2dde0d0ef618bf0e968aadec4) raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's already higher), then sets it back to what it was. Download it, then run: `bash
+ with_docker_memory.sh python -m pytest -m tier1 tests`
 
-```bash
-bash with_docker_memory.sh python -m pytest -m tier1 tests
-```
+A run of the pipeline uses a ton of disk as well: Docker will need about 80 GB for the unpacked images, on top of whatever else you have there. If Docker runs out of disk, tests will fail with "docker image not found"
+instead of the real cause.
 
-Set `DOCKER_TEST_GB` for another size. Each change restarts Docker Desktop, so
-the script won't make one while other containers or image builds are running.
-
-Give Docker plenty of disk too: the images for tier 1 take about 80 GB unpacked, on top of
-whatever else you keep there. When Docker's disk is full, miniwdl reports "docker image not found"
-instead of the real cause. If you see that for an image that exists, run
-`docker pull --platform linux/amd64 <image>` by hand, which prints the actual error.
-
-On a cluster, use a compute node, not a login node. For example, with LSF:
-
-```bash
-bsub -Is -n 4 -M 16G -R 'rusage[mem=16G]' -q <interactive-queue> bash
-cd analysis-wdls
-export PATH=$PWD/tmp/conda_miniwdl/bin:$PATH
-export MINIWDL__SCHEDULER__CONTAINER_BACKEND=singularity
-pytest -m tier1 -rsx --junitxml=tmp/tier1.xml 2>&1 | tee tmp/tier1.log
-```
-
-If your cluster can only run containers by submitting jobs (for example, LSF's `-a 'docker(image)'`
-and no Singularity on the nodes), miniwdl can't launch them from inside one job. In that case,
-run the suite on a workstation that has Docker.
+Right now, running tests on the WUSTL compute1 LSF cluster is not supported, due to the inability to run docker commands within an image. We will investigate support for compute2 at a later time. 
 
 ## Running
 
+The default is to use miniwdl to run the tests:
+
 ```bash
-# Everything that can run on a laptop (needs Docker; images are pulled on first use)
+# Run everything:
 pytest -m tier1
 
 # One family, or one test
-pytest tests/tools/test_vcf_filtering.py
+pytest tests/tools/\
+test_vcf_filtering.py
 pytest tests/tools/test_rna.py::test_kallisto
 
 # Skip the multi-minute callers
@@ -180,14 +164,12 @@ names that directory, and the task's `stderr.txt` and `command` are under it.
 Nothing deletes old run directories, so `tmp/wdl_runs/` keeps growing. You can delete it whenever no
 tests are running. That also empties the call cache, so the next run executes every task.
 
-## Running on Cromwell
+## Running locally on Cromwell
 
-Cromwell is the production engine. With `--runner=cromwell`, pytest starts one Cromwell server for
-the session, submits each test to it as a small generated workflow, and stops it at the end. You
-need Java 17 or newer, the Python packages above (miniwdl reads the WDLs), and the Cromwell jar:
+Since we use Cromwell in production, we can also use it for tests locally (at the expense of some extra time and overhead). With `--runner=cromwell`, pytest starts one Cromwell server for the session, submits each test to it as a small generated workflow, and stops it at the end. You need Java 17 or newer, the Python packages above (miniwdl reads the WDLs), and the Cromwell jar:
 
 ```bash
-python3 tests/scripts/fetch_cromwell.py   # downloads 220 MB to tmp/cromwell/ and checks its sha256
+python3 tests/scripts/fetch_cromwell.py   # downloads cromwell to tmp/cromwell/ and checks its sha256
 ```
 
 **Locally**, in Docker, with no cloud access:
@@ -198,6 +180,8 @@ pytest --runner=cromwell tests/tools/test_bam_processing.py
 
 Each task gets a copy of its inputs, and is held to the `cpu` and `memory` in its `runtime` block. One
 that uses more memory than that is killed, as on Batch. miniwdl limits only the CPUs.
+
+## Running on GCP with Cromwell
 
 **On Google Cloud Batch**, which `WDL_GCS_ROOT` selects:
 
@@ -213,17 +197,12 @@ pytest --runner=cromwell -m tier1 tests/tools/test_bam_processing.py    # a smal
 pytest --runner=cromwell -m tier1 -n 16 --dist loadgroup                # then everything
 ```
 
-The bucket's name can't contain underscores, and the runner refuses one that does. `select_variants`,
-`variants_to_table` and `docm_gatk_haplotype_caller` read their inputs straight from `gs://`, and
-GATK 4.1 fails there with `URISyntaxException: Illegal character in hostname`. Production runs of
-these tasks have the same limit.
+>[!NOTE]
+> The bucket's name can't contain underscores, and the runner errors if given one that does. Several GATK-adjacent tools read their inputs straight from `gs://`, and will crash.
 
-Nothing deletes the files in the bucket. After a run, `$WDL_GCS_ROOT/executions/` and
-`$WDL_GCS_ROOT/uploads/` can go. A lifecycle rule on the bucket that deletes objects under those two
-prefixes after a few days does it for you. Keep the test data that `sync` uploaded, under
-`test_inputs/` and `fixtures/`. A rule that deleted it would mean another `sync` before the next run.
+Nothing deletes the files in the bucket. After a run is complete and reviewed, `$WDL_GCS_ROOT/executions/` and `$WDL_GCS_ROOT/uploads/` can be removed. (A lifecycle rule on the bucket that deletes objects under those two prefixes after a few days is a good idea). 
 
-Outputs are downloaded to the run directory, so the assertions are the same as with miniwdl. Tests
+Outputs are downloaded to the run directory, so the assertion checks are the same as with miniwdl. All tests
 pass `preemptible_tries=0`.
 
 | Variable | Default | Meaning |
@@ -237,11 +216,11 @@ pass `preemptible_tries=0`.
 | `WDL_CROMWELL_LOCAL_JOBS` | `2` | local only: tasks at a time |
 | `WDL_GCP_REGION` | `us-central1` | Batch only |
 
-## CI
+## Github CI
 
 - `.github/workflows/tool-tests.yaml` runs on pull requests that touch the tools or the tests. It
-  runs tier 1 twice, with miniwdl and on a local Cromwell, each in seven shards. Tier 2 isn't in it,
-  because every tier 2 test still skips for lack of data.
+  runs tier 1 twice, using both miniwdl and a local Cromwell, each in seven shards. Tier 2 isn't in it, because every tier 2 test still skips for lack of data.
+  
 - `.github/workflows/verify.yaml` checks the syntax of the WDLs, and that `workflows.zip` matches
   `definitions/`. If it doesn't, run `./zip_wdls.sh` and commit the result.
 
