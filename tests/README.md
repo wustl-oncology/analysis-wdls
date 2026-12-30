@@ -302,7 +302,12 @@ wrong with `biscuit_markdup.wdl` and `bisulfite_vcf2bed.wdl` themselves.
 the reason. To list them: `grep -rnE -A3 '^@(known|new)_bug' tests/tools`.
 
 - [ ] `add_string_at_line.wdl`
-- [ ] `add_string_at_line_bgzipped.wdl`
+- [ ] `add_string_at_line_bgzipped.wdl` (three bugs; the test's reason gives only the last one).
+      `somatic_exome_cle.wdl` and `germline_wgs.wdl` call it on their final VCFs, so neither can finish
+      until all three are fixed.
+  - The image tag `samtools:1.11-h6270b1f_0` doesn't exist. It should be `1.11--h6270b1f_0`, with two dashes.
+  - It calls `/opt/htslib/bin/bgzip`, but in that image `bgzip` is in `/usr/local/bin`.
+  - `bgzip` writes to stdout with no redirect, so the output file is never written.
 - [ ] `bcftools_merge.wdl`
 - [ ] `cnvkit_vcf_export.wdl`
 - [ ] `duphold.wdl`
@@ -310,6 +315,11 @@ the reason. To list them: `grep -rnE -A3 '^@(known|new)_bug' tests/tools`.
 - [ ] `merge_bams.wdl`
 - [ ] `smoove.wdl` (two bugs)
 - [ ] `varscan_process_somatic.wdl`
+
+**Cleanup.** This one works, but causes a warning.
+
+- [ ] `mark_duplicates_and_sort.wdl` has `"\.bam$"` in its `sub()` call, which makes miniwdl's parser give a
+      `DeprecationWarning` about an invalid escape sequence. It should be `"\\.bam$"`.
 
 ## Environment limits
 
