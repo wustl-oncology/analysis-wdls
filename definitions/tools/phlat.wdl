@@ -10,11 +10,12 @@ task phlat {
     Int nthreads = 8
     Int mem = 20
     String index_dir = "" # optional if indexes are within run.b38.sh default dir
+    Int preemptible_tries = 1
    }
 
   Int space_needed_gb = 10 + round(5*size([cram, cram_crai, reference, reference_fai], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "~{mem}GB"
     cpu: nthreads

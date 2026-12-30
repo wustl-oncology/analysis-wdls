@@ -1,0 +1,9 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "varscan_vcf": "${TEST_INPUTS}/vcf/varscan_filtered.vcf.gz",
+  "varscan_vcf_tbi": "${TEST_INPUTS}/vcf/varscan_filtered.vcf.gz.tbi",
+  "docm_vcf": "${TEST_INPUTS}/known/docm.vcf.gz",
+  "docm_vcf_tbi": "${TEST_INPUTS}/known/docm.vcf.gz.tbi"
+}

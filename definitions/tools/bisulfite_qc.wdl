@@ -7,14 +7,16 @@ task bisulfiteQc {
     File reference
     File reference_fai
     File QCannotation
+    Int memory_gb = 16
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([vcf, bam, reference, reference_fai, QCannotation], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     cpu: 1
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 20
     docker: "mgibio/biscuit:0.3.8.2"
     disks: "local-disk ~{space_needed_gb} SSD"

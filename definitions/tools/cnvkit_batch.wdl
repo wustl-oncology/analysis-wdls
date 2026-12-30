@@ -16,12 +16,13 @@ task cnvkitBatch {
     Boolean drop_low_coverage = false
     Boolean male_reference = false
     Int? target_average_size
+    Int preemptible_tries = 1
   }
 
 
   Int size_needed_gb = 10 + round(size([tumor_bam, bait_intervals, access, normal_bam, reference_fasta, reference_cnn], "GB") * 2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "4GB"
     cpu: 1

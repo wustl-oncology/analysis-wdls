@@ -10,16 +10,17 @@ task trimFastq {
     File reads1
     File reads2
     Int preemptible_tries = 1
+    Int cores = 4
+    Int memory_gb = 16
   }
 
-  Int cores = 4
   Int space_needed_gb = 10 + ceil(size(adapters, "GB") + 10*size([reads1, reads2], "GB"))
   runtime {
     preemptible: preemptible_tries
     maxRetries: 2
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
-    cpu: 4
+    cpu: cores
     docker: "mgibio/bisulfite:v1.4"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

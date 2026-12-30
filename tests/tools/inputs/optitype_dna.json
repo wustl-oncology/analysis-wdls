@@ -1,0 +1,7 @@
+{
+  "optitype_name": "tumor",
+  "cram": "${TEST_INPUTS}/hla/tumor_hla.bam",
+  "cram_crai": "${TEST_INPUTS}/hla/tumor_hla.bam.bai",
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai"
+}

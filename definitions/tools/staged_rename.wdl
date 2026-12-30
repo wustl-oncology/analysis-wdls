@@ -4,11 +4,12 @@ task stagedRename {
   input {
     File original
     String name
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(original, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "4GB"
     cpu: 1

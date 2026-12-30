@@ -13,6 +13,7 @@ task mutect {
     File normal_bam_bai
 
     File interval_list
+    Int preemptible_tries = 1
   }
 
   parameter_meta {
@@ -26,9 +27,9 @@ task mutect {
   Float bam_size = size([tumor_bam, tumor_bam_bai, normal_bam, normal_bam_bai], "GB")
   Int space_needed_gb = 10 + ceil(reference_size + 2*bam_size + size(interval_list, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    docker: "broadinstitute/gatk:4.2.3.0"
+    docker: "chrisamiller/gatk-callers-slim:0.1"
     memory: "2GB"
     bootDiskSizeGb: space_needed_gb
     disks: "local-disk ~{space_needed_gb} SSD"
@@ -48,11 +49,11 @@ task mutect {
     NORMAL=$(samtools view -H ~{normal_bam} | perl -nE 'say $1 if /^\@RG.+\tSM:([ -~]+)/' | head -n 1)
     TUMOR=$(samtools view -H ~{tumor_bam} | perl -nE 'say $1 if /^\@RG.+\tSM:([ -~]+)/' | head -n 1)
 
-    /gatk/gatk Mutect2 --java-options "-Xmx1500m" -O mutect.vcf.gz -R ~{reference} -L ~{interval_list} \
+    /opt/gatk-4.2.3.0/gatk Mutect2 --java-options "-Xmx1500m" -O mutect.vcf.gz -R ~{reference} -L ~{interval_list} \
       -I ~{tumor_bam} --read-index ~{tumor_bam_bai} -tumor "$TUMOR" \
       -I ~{normal_bam} --read-index ~{normal_bam_bai} -normal "$NORMAL"
 
-    /gatk/gatk FilterMutectCalls -R ~{reference} -V mutect.vcf.gz -O ~{output_vcf} #Running FilterMutectCalls on the output vcf.
+    /opt/gatk-4.2.3.0/gatk FilterMutectCalls -R ~{reference} -V mutect.vcf.gz -O ~{output_vcf} #Running FilterMutectCalls on the output vcf.
   >>>
 
   output {

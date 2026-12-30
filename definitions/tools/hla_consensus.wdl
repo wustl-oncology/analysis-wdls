@@ -6,10 +6,11 @@ task hlaConsensus {
     Array[String]? clinical_mhc_classI_alleles
     Array[String]? clinical_mhc_classII_alleles
     String hla_source_mode  # enum [consensus, clinical_only]
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "python:3.7.4-slim-buster"
     memory: "4GB"

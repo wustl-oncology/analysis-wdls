@@ -9,14 +9,17 @@ task readBackedPhasing {
     File reference_dict
     File vcf
     File vcf_tbi
+    Int memory_gb = 9
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([bam, bam_index, reference, reference_fai, reference_dict, vcf, vcf_tbi], "GB"))
+  Int jvm_mem_gb = if memory_gb > 1 then memory_gb - 1 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/gatk-cwl:3.6.0"
-    memory: "9GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -25,7 +28,7 @@ task readBackedPhasing {
   command <<<
     echo "~{bam_index}"
     head -n 1 ~{bam_index}
-    /usr/bin/java -Xmx8g -jar /opt/GenomeAnalysisTK.jar -T ReadBackedPhasing \
+    /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /opt/GenomeAnalysisTK.jar -T ReadBackedPhasing \
     -L ~{vcf} -o ~{outfile} \
     -R ~{reference} \
     -I ~{bam} \

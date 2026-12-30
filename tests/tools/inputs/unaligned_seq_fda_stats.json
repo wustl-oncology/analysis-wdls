@@ -1,0 +1,7 @@
+{
+  "files": [
+    "${TEST_INPUTS}/rna/rna_small_R1.fastq.gz"
+  ],
+  "output_name": "unaligned_stats.txt",
+  "suffix": "1"
+}

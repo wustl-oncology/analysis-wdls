@@ -3,11 +3,12 @@ version 1.0
 task addStrelkaGt {
   input {
     File vcf
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(vcf, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "ubuntu:bionic"
     memory: "4GB"

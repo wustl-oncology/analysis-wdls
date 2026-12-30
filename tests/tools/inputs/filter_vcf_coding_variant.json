@@ -1,0 +1,3 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/annotated_filtered.vcf.gz"
+}

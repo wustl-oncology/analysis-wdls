@@ -5,15 +5,18 @@ task mergeBams {
     Array[File] bams
     Boolean sorted = false
     String name = "merged"
+    Int cores = 4
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
-  Int cores = 4
   Int space_needed_gb = 10 + round(4*size(bams, "GB"))
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/bam-merge:0.1"
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     cpu: cores
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -51,7 +54,7 @@ task mergeBams {
                 'VALIDATION_STRINGENCY=LENIENT',
                 map { 'INPUT=' . $_ } @bams
             );
-            my $rv = system((qw(java -jar -Xmx6g /opt/picard/picard.jar MergeSamFiles)), @args);
+            my $rv = system((qw(java -jar -Xmx~{jvm_mem_gb}g /opt/picard/picard.jar MergeSamFiles)), @args);
             $rv == 0 or die 'failed to merge with picard';
         }
     }

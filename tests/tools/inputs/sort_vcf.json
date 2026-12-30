@@ -1,0 +1,4 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict"
+}

@@ -1,0 +1,5 @@
+{
+  "bam": "${TEST_INPUTS}/bam/tumor_small.bam",
+  "bam_bai": "${TEST_INPUTS}/bam/tumor_small.bam.bai",
+  "vcf": "${TEST_INPUTS}/known/omni_sites.vcf.gz"
+}

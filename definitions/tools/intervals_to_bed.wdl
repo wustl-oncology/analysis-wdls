@@ -3,10 +3,11 @@ version 1.0
 task intervalsToBed {
   input {
     File interval_list
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "ubuntu:bionic"
     memory: "4GB"

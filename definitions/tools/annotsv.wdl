@@ -6,14 +6,17 @@ task annotsv {
     File input_vcf
     String output_tsv_name = "AnnotSV.tsv"
     Array[File] snps_vcf
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(snps_vcf, "GB") + size(input_vcf, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "8GB"
-    docker: "mgibio/annotsv-cwl:2.1"
+    memory: "~{memory_gb}GB"
+    # the slim image only has the GRCh38 annotations
+    docker: if genome_build == "GRCh38" then "chrisamiller/annotsv-slim:2.1" else "mgibio/annotsv-cwl:2.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

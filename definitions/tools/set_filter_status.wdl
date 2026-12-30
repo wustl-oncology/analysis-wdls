@@ -9,23 +9,26 @@ task setFilterStatus {
     File reference
     File reference_fai
     File reference_dict
+    Int memory_gb = 6
+    Int preemptible_tries = 1
   }
 
   Float vcf_size = size([vcf, vcf_tbi, filtered_vcf, filtered_vcf_tbi], "GB")
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Int space_needed_gb = 10 + round(reference_size + vcf_size*2)
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     disks: "local-disk ~{space_needed_gb} SSD"
-    memory: "6GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     docker: "mgibio/gatk-cwl:3.6.0"
   }
 
   String outfile = "output.vcf.gz"
   command <<<
-    /usr/bin/java -Xmx4g -jar /opt/GenomeAnalysisTK.jar -T VariantFiltration \
+    /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /opt/GenomeAnalysisTK.jar -T VariantFiltration \
     --maskName processSomatic --filterNotInMask -o ~{outfile} \
     -R ~{reference} --variant ~{vcf} --mask ~{filtered_vcf}
   >>>

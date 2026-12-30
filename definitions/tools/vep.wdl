@@ -24,6 +24,9 @@ task vepTask {
     # one of [pick, flag_pick, pick-allele, per_gene, pick_allele_gene, flag_pick_allele, flag_pick_allele_gene]
     String pick = "flag_pick"
     File? synonyms_file
+    Int cores = 4
+    Int memory_gb = 64
+    Int preemptible_tries = 1
   }
 
   Float cache_size = 3*size(cache_dir_zip, "GB")  # tripled to unzip
@@ -31,11 +34,11 @@ task vepTask {
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Int space_needed_gb = 20 + round(reference_size + vcf_size + cache_size + size(synonyms_file, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "64GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 30
-    cpu: 4
+    cpu: cores
     docker: "mgibio/vep_helper-cwl:vep_113.3_v1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -52,7 +55,7 @@ task vepTask {
     /usr/bin/perl -I /opt/lib/perl/VEP/Plugins /usr/bin/variant_effect_predictor.pl \
     --format vcf \
     --vcf \
-    --fork 4 \
+    --fork ~{cores} \
     --term SO \
     --transcript_version \
     --offline \
@@ -84,9 +87,12 @@ task vepTask {
 # In the future if WDL gets better support for Array[struct], make this call
 # happen in WDL instead of a task
 task parseVepCustomAnnotationIntoArg {
-  input { VepCustomAnnotation obj }
+  input {
+    VepCustomAnnotation obj
+    Int preemptible_tries = 1
+  }
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2 
     docker: "python:3.10" 
   }

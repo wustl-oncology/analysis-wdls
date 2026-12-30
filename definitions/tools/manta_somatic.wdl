@@ -13,19 +13,21 @@ task mantaSomatic {
     File? call_regions_tbi
     Boolean non_wgs = false
     Boolean output_contigs = false
+    Int cores = 12
+    Int memory_gb = 24
+    Int preemptible_tries = 1
   }
 
-  Int cores = 12
   Float ref_size = size([reference, reference_fai, reference_dict], "GB")
   Float bam_size = size([tumor_bam, tumor_bam_bai, normal_bam, normal_bam_bai], "GB")
   Float regions_size = size([call_regions, call_regions_tbi], "GB")
   Int size_needed_gb = 10 + 2 * round(ref_size + bam_size + regions_size)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/manta_somatic-cwl:1.6.0"
     cpu: cores
-    memory: "24GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 10
     disks: "local-disk ~{size_needed_gb} SSD"
   }

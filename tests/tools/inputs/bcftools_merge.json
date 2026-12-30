@@ -1,0 +1,9 @@
+{
+  "vcfs": [
+    "${TEST_INPUTS}/sv/smoove_like.vcf.gz",
+    "${TEST_INPUTS}/sv/cnvnator_like.vcf.gz"
+  ],
+  "merge_method": "none",
+  "output_type": "v",
+  "output_vcf_name": "bcftools-sv-merged.vcf"
+}

@@ -1,0 +1,13 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "tumor_bam": "${TEST_INPUTS}/bam/tumor.bam",
+  "tumor_bam_bai": "${TEST_INPUTS}/bam/tumor.bam.bai",
+  "normal_bam": "${TEST_INPUTS}/bam/normal.bam",
+  "normal_bam_bai": "${TEST_INPUTS}/bam/normal.bam.bai",
+  "non_wgs": true,
+  "output_contigs": false,
+  "call_regions": "${TEST_INPUTS}/intervals/call_regions.bed.gz",
+  "call_regions_tbi": "${TEST_INPUTS}/intervals/call_regions.bed.gz.tbi"
+}

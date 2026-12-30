@@ -1,0 +1,6 @@
+{
+  "bam": "${TEST_INPUTS}/rna/rna.bam",
+  "reference_annotation": "${TEST_INPUTS}/annotation/mini.gtf",
+  "sample_name": "rna",
+  "strand": "unstranded"
+}

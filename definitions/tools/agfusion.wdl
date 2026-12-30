@@ -6,14 +6,17 @@ task agfusion {
     File agfusion_database
     Boolean annotate_noncanonical = false
     String output_dir = "agfusion_results"
+    Int cores = 4
+    Int memory_gb = 32
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/agfusion:1.3.11-ensembl-105"
-    memory: "32GB"
-    cpu: 4
+    memory: "~{memory_gb}GB"
+    cpu: cores
   }
 
   command <<<

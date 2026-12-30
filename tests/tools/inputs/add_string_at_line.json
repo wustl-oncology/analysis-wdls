@@ -1,0 +1,5 @@
+{
+  "input_file": "${TEST_INPUTS}/text/table.tsv",
+  "line_number": 1,
+  "some_text": "# disclaimer line"
+}

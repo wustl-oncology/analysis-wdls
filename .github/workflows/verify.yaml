@@ -10,6 +10,10 @@ jobs:
         with:
           python-version: 3.11
       - name: Install dependencies
-        run: pip3 install miniwdl
+        run: pip3 install miniwdl==1.16.0
       - name: Test with MiniWDL
         run: miniwdl check definitions/*.wdl --suppress CommandShellCheck
+      - name: Check that workflows.zip matches definitions/  # if not, run ./zip_wdls.sh and commit
+        run: |
+          unzip -q workflows.zip -d "$RUNNER_TEMP/zipped"
+          diff -rq definitions "$RUNNER_TEMP/zipped"

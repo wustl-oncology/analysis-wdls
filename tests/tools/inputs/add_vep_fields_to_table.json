@@ -1,0 +1,10 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/annotated_filtered.vcf.gz",
+  "tsv": "${TEST_INPUTS}/readcount/variants.annotated.tsv",
+  "vep_fields": [
+    "Consequence",
+    "SYMBOL",
+    "Feature"
+  ],
+  "prefix": "variants"
+}

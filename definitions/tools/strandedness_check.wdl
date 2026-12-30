@@ -7,13 +7,15 @@ task strandednessCheck {
     File cdna_fasta
     File reads1
     File reads2
+    Int memory_gb = 16
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size([reference_annotation, kallisto_index, cdna_fasta, reads1, reads2], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "16GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: space_needed_gb  # default
     cpu: 1
     docker: "mgibio/checkstrandedness:v1"

@@ -1,0 +1,11 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "mutect_vcf": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+  "strelka_vcf": "${TEST_INPUTS}/vcf/strelka_filtered.vcf.gz",
+  "varscan_vcf": "${TEST_INPUTS}/vcf/varscan_filtered.vcf.gz",
+  "mutect_vcf_tbi": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz.tbi",
+  "strelka_vcf_tbi": "${TEST_INPUTS}/vcf/strelka_filtered.vcf.gz.tbi",
+  "varscan_vcf_tbi": "${TEST_INPUTS}/vcf/varscan_filtered.vcf.gz.tbi"
+}

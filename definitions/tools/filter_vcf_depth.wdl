@@ -5,11 +5,12 @@ task filterVcfDepth {
     File vcf
     Int minimum_depth
     Array[String] sample_names
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(vcf, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/depth-filter:0.1.2"
     memory: "4GB"

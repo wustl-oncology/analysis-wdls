@@ -6,13 +6,15 @@ task intersectKnownVariants {
     File vcf_tbi
     File? validated_variants
     File? validated_variants_tbi
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size([vcf, vcf_tbi, validated_variants, validated_variants_tbi], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/bcftools-cwl:1.12"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

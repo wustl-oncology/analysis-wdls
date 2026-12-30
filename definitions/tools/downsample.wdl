@@ -9,25 +9,24 @@ task downsample {
     File reference_dict
     Int? random_seed
     String? strategy  # enum [HighAccuracy, ConstantMemory, Chained]
-  }
-
-  parameter_meta {
-    sam: { localization_optional: true }
+    Int memory_gb = 18
+    Int preemptible_tries = 1
   }
 
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
-  Int space_needed_gb = 10 + round(reference_size + size(sam, "GB") * 2)
+  Int space_needed_gb = 10 + round(reference_size + size(sam, "GB") * 3)
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "18GB"
+    memory: "~{memory_gb}GB"
     docker: "broadinstitute/gatk:4.1.4.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 
   String outfile = basename(basename(sam, ".sam"), ".cram")
   command <<<
-    /gatk/gatk --java-options -Xmx16g DownsampleSam \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g DownsampleSam \
     --OUTPUT=~{outfile}.bam --CREATE_INDEX --CREATE_MD5_FILE \
     --INPUT="~{sam}" --PROBABILITY=~{probability} --REFERENCE_SEQUENCE="~{reference}" \
     ~{if defined(random_seed) then "--RANDOM_SEED=" + random_seed else ""} \

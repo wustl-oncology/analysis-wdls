@@ -1,0 +1,3 @@
+{
+  "gene_transcript_lookup_table": "${TEST_INPUTS}/annotation/transcriptToGene.tsv"
+}

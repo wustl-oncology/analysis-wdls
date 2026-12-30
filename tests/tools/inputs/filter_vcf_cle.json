@@ -1,0 +1,4 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/mutect_full.vcf.gz",
+  "filter": true
+}

@@ -30,17 +30,19 @@ task starAlignFusion {
     String outfile_name_prefix = "STAR_"
     String read_files_command = "cat"
     Array[String] outsam_attributes = ["NH", "HI", "AS", "NM", "MD"]
+    Int cores = 10
+    Int memory_gb = 64
+    Int preemptible_tries = 1
   }
 
-  Int cores = 10
   Float zip_size = size(star_genome_dir_zip, "GB")
   Float fastq_size = size(flatten([fastq, fastq2]), "GB")
   Int space_needed_gb = 10 + round(2 * (zip_size + fastq_size))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     cpu: cores
-    memory: "64GB"
+    memory: "~{memory_gb}GB"
     docker: "trinityctat/starfusion:1.10.1"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

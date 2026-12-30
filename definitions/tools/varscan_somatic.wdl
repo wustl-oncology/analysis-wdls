@@ -17,16 +17,18 @@ task varscanSomatic {
     Float varscan_min_var_freq = 0.05
     Float p_value = 0.99
     File? roi_bed
+    Int memory_gb = 12
+    Int preemptible_tries = 1
   }
 
   Float reference_size = size([reference, reference_fai, reference_dict], "GB")
   Float bam_size = size([tumor_bam, tumor_bam_bai, normal_bam, normal_bam_bai], "GB")
   Int space_needed_gb = 10 + ceil(reference_size + bam_size*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
 
-    memory: "12GB"
+    memory: "~{memory_gb}GB"
     cpu: 2
     docker: "mgibio/varscan-cwl:v2.4.2-samtools1.16.1"
     disks: "local-disk ~{space_needed_gb} SSD"

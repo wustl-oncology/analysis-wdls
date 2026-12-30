@@ -1,0 +1,6 @@
+{
+  "tumor_bam": "${TEST_INPUTS}/bam/tumor_small.bam",
+  "tumor_bam_bai": "${TEST_INPUTS}/bam/tumor_small.bam.bai",
+  "reference_cnn": "${TEST_INPUTS}/cnvkit/reference.cnn",
+  "method": "hybrid"
+}

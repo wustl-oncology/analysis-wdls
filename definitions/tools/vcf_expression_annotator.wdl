@@ -7,11 +7,12 @@ task vcfExpressionAnnotator {
     String expression_tool
     String data_type
     String sample_name
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size([vcf, expression_file], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "griffithlab/vatools:6.0.1"
     memory: "4GB"

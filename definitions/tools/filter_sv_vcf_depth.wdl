@@ -7,11 +7,12 @@ task filterSvVcfDepth {
     Float deletion_depth = 0.75
     Float duplication_depth = 1.25
     String vcf_source  # enum ["cnvnator" "cnvkit" "duphold"]
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size(input_vcf, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "4GB"
     docker: "mgibio/bcftools-cwl:1.12"

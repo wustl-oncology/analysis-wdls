@@ -5,11 +5,12 @@ task filterVcfCustomAlleleFreq {
     File vcf
     Float maximum_population_allele_frequency
     String field_name
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(vcf, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/vep_helper-cwl:vep_113.3_v1"
     memory: "4GB"

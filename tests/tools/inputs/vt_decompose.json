@@ -1,0 +1,4 @@
+{
+  "vcf": "${TEST_INPUTS}/known/mills.vcf.gz",
+  "vcf_tbi": "${TEST_INPUTS}/known/mills.vcf.gz.tbi"
+}

@@ -9,14 +9,16 @@ task duphold {
     File reference_dict
     File? snps_vcf
     File sv_vcf
+    Int memory_gb = 10
+    Int preemptible_tries = 1
   }
 
   Int cores = 2
   Int space_needed_gb = 10
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "10GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/duphold-cwl:0.1.5"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

@@ -6,14 +6,16 @@ task filterSvVcfBlocklistBedpe {
     File? blocklist_bedpe
     Int slope = 100
     String output_vcf_basename = "blocklist_filtered"
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "8GB"
-    docker: "mgibio/basespace_chromoseq:v12"
+    memory: "~{memory_gb}GB"
+    docker: "chrisamiller/svtools-slim:0.4.0"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

@@ -17,13 +17,16 @@ task collectHsMetrics {
     Int? minimum_mapping_quality
 
     String output_prefix = "out"
+    Int memory_gb = 60
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([bam, bam_bai, reference, reference_fai, reference_dict, bait_intervals, target_intervals], "GB"))
+  Int jvm_mem_gb = if memory_gb > 1 then memory_gb * 4 / 5 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "60GB"
+    memory: "~{memory_gb}GB"
     docker: "broadinstitute/picard:2.23.6"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -33,7 +36,7 @@ task collectHsMetrics {
   String per_target_txt = "~{bamroot}.~{output_prefix}-PerTargetCoverage.txt"
   String per_base_txt = "~{bamroot}.~{output_prefix}-PerBaseCoverage.txt"
   command <<<
-    /usr/bin/java -Xmx48g -jar /usr/picard/picard.jar CollectHsMetrics \
+    /usr/bin/java -Xmx~{jvm_mem_gb}g -jar /usr/picard/picard.jar CollectHsMetrics \
     O=~{hs_txt} \
     I=~{bam} \
     R=~{reference} \

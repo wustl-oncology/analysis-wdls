@@ -3,10 +3,11 @@ version 1.0
 task vcfSanitize {
   input {
     File vcf
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "4GB"
     cpu: 1

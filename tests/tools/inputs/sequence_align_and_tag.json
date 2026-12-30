@@ -1,0 +1,15 @@
+{
+  "reference": "${TEST_INPUTS}/ref/bwamem2/mini.fa",
+  "reference_alt": "${TEST_INPUTS}/ref/bwamem2/mini.fa.alt",
+  "reference_amb": "${TEST_INPUTS}/ref/bwamem2/mini.fa.amb",
+  "reference_ann": "${TEST_INPUTS}/ref/bwamem2/mini.fa.ann",
+  "reference_bwt": "${TEST_INPUTS}/ref/bwamem2/mini.fa.bwt.2bit.64",
+  "reference_pac": "${TEST_INPUTS}/ref/bwamem2/mini.fa.pac",
+  "reference_0123": "${TEST_INPUTS}/ref/bwamem2/mini.fa.0123",
+  "unaligned": {
+    "sequence": {
+      "bam": "${TEST_INPUTS}/bam/tumor_tiny.unaligned.bam"
+    },
+    "readgroup": "@RG\\tID:rg1\\tSM:tumor\\tLB:lib1\\tPL:Illumina"
+  }
+}

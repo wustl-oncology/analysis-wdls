@@ -1,0 +1,8 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/mutect_full.vcf.gz",
+  "minimum_depth": 20,
+  "sample_names": [
+    "H_NJ-HCC1395-HCC1395_BL",
+    "H_NJ-HCC1395-HCC1395"
+  ]
+}

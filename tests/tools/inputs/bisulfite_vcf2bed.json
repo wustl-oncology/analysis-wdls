@@ -1,0 +1,5 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "assay_non_cpg_sites": false
+}

@@ -16,6 +16,8 @@ task selectVariants {
 
     # ENUM: one of ["INDEL", "SNP", "MIXED", "MNP", "SYMBOLIC", "NO_VARIATION"]
     String? select_type
+    Int memory_gb = 6
+    Int preemptible_tries = 1
   }
 
   parameter_meta {
@@ -24,11 +26,12 @@ task selectVariants {
   }
 
   Int space_needed_gb = 10 + round(size([vcf, vcf_tbi], "GB")*3 + size([reference, reference_fai, reference_dict, interval_list], "GB"))
+  Int jvm_mem_gb = if memory_gb > 2 then memory_gb - 2 else 1
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "broadinstitute/gatk:4.1.8.1"
-    memory: "6GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     disks: "local-disk ~{space_needed_gb} SSD"
   }
@@ -36,7 +39,7 @@ task selectVariants {
   String outfile = "~{output_vcf_basename}.vcf.gz"
   Array[String] samples = if defined(samples_to_include) then prefix("--sample-name ", select_first([samples_to_include])) else []
   command <<<
-    /gatk/gatk --java-options -Xmx4g SelectVariants -O ~{outfile} \
+    /gatk/gatk --java-options -Xmx~{jvm_mem_gb}g SelectVariants -O ~{outfile} \
     -R ~{reference} \
     --variant ~{vcf} \
     ~{if defined(interval_list) then "-L ~{interval_list}" else ""} \

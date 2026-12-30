@@ -29,11 +29,12 @@ task generateFdaTables {
     String? freq_normalization_method
     String? annotation_file
     String? sample_name
+    Int memory_gb = 8
   }
 
   Int space_needed_gb = 10
   runtime {
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     docker: "python:3.10.8-slim-buster"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

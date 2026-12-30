@@ -1,0 +1,140 @@
+# Runs the tier 1 tool tests (tests/README.md) twice: with miniwdl, and on Cromwell, the engine used in
+# production, with its local Docker backend.
+#
+# There is no job for tier 2 yet. The bundle lacks the data for all of its tests, so they would only
+# skip. Once some can run, add a job with `pytest -m tier2`.
+#
+# Skipped, with a notice, until tests/data/bundle.json has the URL of the test data archive.
+name: Tool tests
+on:
+  pull_request:
+    paths:
+      - definitions/tools/**
+      - definitions/types.wdl
+      - tests/**
+      - '!tests/**/*.md'
+      - pytest.ini
+      - .github/workflows/tool-tests.yaml
+  push:
+    branches: [main]
+    paths:
+      - definitions/tools/**
+      - definitions/types.wdl
+      - tests/**
+      - '!tests/**/*.md'
+      - pytest.ini
+      - .github/workflows/tool-tests.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tool-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.pin.outputs.sha256 }}
+      available: ${{ steps.pin.outputs.available }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pin
+        run: |
+          echo "sha256=$(jq -r .sha256 tests/data/bundle.json)" >> "$GITHUB_OUTPUT"
+          if [ -n "$(jq -r '.url // ""' tests/data/bundle.json)" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning file=tests/data/bundle.json::No test data URL, so the tool tests did not run"
+          fi
+      - uses: actions/cache@v4
+        if: steps.pin.outputs.available == 'true'
+        id: cache
+        with:
+          path: test_inputs
+          key: test-inputs-${{ steps.pin.outputs.sha256 }}
+      - if: steps.pin.outputs.available == 'true' && steps.cache.outputs.cache-hit != 'true'
+        run: python3 tests/data/bundle.py fetch
+
+  tier1:
+    needs: data
+    if: needs.data.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [miniwdl, cromwell]
+        # One shard per group of Docker images, so that each fits on a runner's disk.
+        shard: [aligners, bam-qc, annotation-text, vcf-filtering, variant-calling, sv, rna-hla-pvac]
+        include:  # adds each shard's test files, for both runners
+          - {shard: aligners, files: tests/tools/test_alignment.py tests/tools/test_bisulfite.py}
+          - {shard: bam-qc, files: tests/tools/test_bam_processing.py tests/tools/test_qc.py}
+          - {shard: annotation-text, files: tests/tools/test_annotation_text.py tests/tools/test_misc.py}
+          - {shard: vcf-filtering, files: tests/tools/test_vcf_filtering.py}
+          - {shard: variant-calling, files: tests/tools/test_variant_calling.py}
+          - {shard: sv, files: tests/tools/test_sv.py}
+          - {shard: rna-hla-pvac, files: tests/tools/test_rna.py tests/tools/test_hla.py tests/tools/test_pvac_fusion.py}
+    name: ${{ matrix.runner }} (${{ matrix.shard }})
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show CPU  # it varies between runners, and bwa-mem2 and flexbar depend on it
+        run: lscpu
+      - name: Show free disk space  # the largest shard uses about 40 GB
+        run: df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r tests/requirements.txt
+          sudo apt-get update -q
+          sudo apt-get install -y -q samtools bcftools tabix
+      - uses: actions/setup-java@v4
+        if: matrix.runner == 'cromwell'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download Cromwell
+        if: matrix.runner == 'cromwell'
+        run: python3 tests/scripts/fetch_cromwell.py
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: test_inputs
+          key: test-inputs-${{ needs.data.outputs.sha256 }}
+      - name: Download the test data  # only if the cache has dropped it since the first job
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python3 tests/data/bundle.py fetch
+      - name: Run tests  # two at a time, as each task gets 2 of the runner's 4 CPUs
+        env:
+          # Seconds for one test, including the time to pull an image: miniwdl's, then Cromwell's.
+          WDL_TASK_TIMEOUT: 1800
+          WDL_CROMWELL_TIMEOUT: 1800
+        run: |
+          python3 tests/data/check_inputs.py
+          pytest --runner=${{ matrix.runner }} -m tier1 -n 2 --dist loadgroup -rsxX --durations=20 \
+            --junitxml=tier1.xml ${{ matrix.files }}
+      - name: Show disk use  # for information only, so it must not fail the job
+        if: always()
+        continue-on-error: true
+        run: |
+          df -h /
+          docker system df
+      - name: Collect logs
+        if: failure()
+        run: |
+          mkdir -p tmp/wdl_runs  # it's missing if an earlier step failed
+          find tmp/wdl_runs -type f \( -name 'std*' -o -name command -o -name 'script*' -o -name rc \
+            -o -name '*.log' -o -name '*.json' \) -size -5M -print0 | tar czf logs.tar.gz --null -T -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.runner }}-${{ matrix.shard }}
+          path: |
+            tier1.xml
+            logs.tar.gz
+          if-no-files-found: ignore

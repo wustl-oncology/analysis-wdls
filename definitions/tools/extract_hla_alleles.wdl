@@ -5,11 +5,12 @@ task extractHlaAlleles {
     File optitype_file
     File phlat_file
     File hlahd_file 
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size([optitype_file, phlat_file, hlahd_file], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     memory: "2GB"
     docker: "ubuntu:xenial"

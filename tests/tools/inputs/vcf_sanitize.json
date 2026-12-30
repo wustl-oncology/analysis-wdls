@@ -1,0 +1,3 @@
+{
+  "vcf": "${FIXTURES}/mutect_old_tags.vcf"
+}

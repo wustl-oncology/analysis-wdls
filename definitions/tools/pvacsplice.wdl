@@ -190,14 +190,16 @@ task pvacsplice {
 
     Float? tumor_purity
     Int space_needed_gb
+    Int memory_gb = 32
+    Int preemptible_tries = 1
   }
 
   # Float input_size = size([input_vcf, input_vcf_tbi, input_regtools_tsv, input_reference_dna_fasta,input_reference_gtf], "GB") #input files: annotated vcf, regtools tsv, reference fasta, reference gtf 
   # Int space_needed_gb = 10 + round(input_size) 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "32GB"
+    memory: "~{memory_gb}GB"
     cpu: n_threads
     docker: "griffithlab/pvactools:7.1.7"
     disks: "local-disk ~{space_needed_gb} SSD"

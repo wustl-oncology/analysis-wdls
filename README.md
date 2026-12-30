@@ -21,6 +21,9 @@ In order to provide a portable environment, each tool in our workflow has a desi
 ### Data
 Input "bundles" containing reference genomes and annotations are available for use/download along with documentation on how they were created.
 
+### Testing
+Each tool has at least one test, which runs it on a small dataset and checks its output. See [tests/README.md](tests/README.md).
+
 ### Help
 We answer questions through github issues on this repository, and also have compiled a list of [common errors](https://github.com/wustl-oncology/analysis-wdls/blob/main/docs/common_errors.md) that may be useful.
 

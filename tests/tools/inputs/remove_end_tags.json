@@ -1,0 +1,4 @@
+{
+  "vcf": "${TEST_INPUTS}/sv/smoove_like.vcf.gz",
+  "vcf_tbi": "${TEST_INPUTS}/sv/smoove_like.vcf.gz.tbi"
+}

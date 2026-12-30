@@ -6,11 +6,12 @@ task addStringAtLineBgzipped {
     Int line_number
     String some_text
     String output_name = basename(input_file, ".gz") + ".commented.gz"
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*size(input_file, "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "quay.io/biocontainers/samtools:1.11-h6270b1f_0"
     memory: "4GB"

@@ -5,11 +5,12 @@ task mergeVcf {
     Array[File] vcfs
     Array[File] vcf_tbis
     String merged_vcf_basename = "merged"
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(2*(size(vcfs, "GB") + size(vcf_tbis, "GB")))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "mgibio/bcftools-cwl:1.12"
     memory: "4GB"

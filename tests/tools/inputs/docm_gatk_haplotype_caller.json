@@ -1,0 +1,12 @@
+{
+  "reference": "${TEST_INPUTS}/ref/mini.fa",
+  "reference_fai": "${TEST_INPUTS}/ref/mini.fa.fai",
+  "reference_dict": "${TEST_INPUTS}/ref/mini.dict",
+  "bam": "${TEST_INPUTS}/bam/tumor.bam",
+  "bam_bai": "${TEST_INPUTS}/bam/tumor.bam.bai",
+  "normal_bam": "${TEST_INPUTS}/bam/normal.bam",
+  "normal_bam_bai": "${TEST_INPUTS}/bam/normal.bam.bai",
+  "docm_vcf": "${TEST_INPUTS}/known/docm.vcf.gz",
+  "docm_vcf_tbi": "${TEST_INPUTS}/known/docm.vcf.gz.tbi",
+  "interval_list": "${TEST_INPUTS}/intervals/targets.interval_list"
+}

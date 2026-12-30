@@ -1,0 +1,6 @@
+{
+  "genome_build": "GRCh38",
+  "input_vcf": "${TEST_INPUTS}/sv/smoove_like.vcf.gz",
+  "snps_vcf": [],
+  "output_tsv_name": "SURVIVOR-merged-AnnotSV.tsv"
+}

@@ -1,0 +1,7 @@
+{
+  "files": [
+    "${TEST_INPUTS}/text/lines_a.txt",
+    "${TEST_INPUTS}/text/lines_b.txt"
+  ],
+  "output_name": "md5sums.txt"
+}

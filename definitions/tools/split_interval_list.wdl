@@ -4,14 +4,16 @@ task splitIntervalList {
   input {
     File interval_list
     Int scatter_count
+    Int memory_gb = 6
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(interval_list, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "broadinstitute/picard:2.24.2"
-    memory: "6GB"
+    memory: "~{memory_gb}GB"
     disks: "local-disk ~{space_needed_gb} SSD"
   }
 

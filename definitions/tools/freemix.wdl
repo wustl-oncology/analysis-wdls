@@ -3,10 +3,11 @@ version 1.0
 task freemix {
   input {
     File verify_bam_id_metrics
+    Int preemptible_tries = 1
   }
 
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
     docker: "python:3.10"
   }

@@ -1,0 +1,5 @@
+{
+  "input_vcf": "${TEST_INPUTS}/vcf/mutect_filtered.vcf.gz",
+  "sample_to_replace": "H_NJ-HCC1395-HCC1395",
+  "new_sample_name": "TUMOR"
+}

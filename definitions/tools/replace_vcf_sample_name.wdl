@@ -5,13 +5,15 @@ task replaceVcfSampleName {
     File input_vcf
     String sample_to_replace
     String new_sample_name
+    Int memory_gb = 8
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(input_vcf, "GB")*2)
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "8GB"
+    memory: "~{memory_gb}GB"
     docker: "mgibio/bcftools-cwl:1.12"
     disks: "local-disk ~{space_needed_gb} SSD"
   }

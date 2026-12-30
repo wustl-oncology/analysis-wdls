@@ -1,0 +1,4 @@
+{
+  "original": "${TEST_INPUTS}/text/lines_a.txt",
+  "name": "renamed.txt"
+}

@@ -1,0 +1,7 @@
+{
+  "input_bam": "${TEST_INPUTS}/rna/rna.bam",
+  "input_bam_bai": "${TEST_INPUTS}/rna/rna.bam.bai",
+  "input_reference_dna_fasta": "${TEST_INPUTS}/ref/mini.fa",
+  "input_reference_gtf": "${TEST_INPUTS}/annotation/mini.gtf",
+  "input_vcf": "${TEST_INPUTS}/vcf/annotated_filtered.vcf.gz"
+}

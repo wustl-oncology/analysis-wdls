@@ -14,13 +14,15 @@ task fpFilter {
     Float fp_min_var_freq = 0.05
     Int? max_mm_qualsum_diff
     Int? max_var_mm_qualsum
+    Int memory_gb = 6
+    Int preemptible_tries = 1
   }
 
   Int space_needed_gb = 10 + round(size(vcf, "GB")*2 + size([reference, reference_fai, reference_dict, bam], "GB"))
   runtime {
-    preemptible: 1
+    preemptible: preemptible_tries
     maxRetries: 2
-    memory: "6GB"
+    memory: "~{memory_gb}GB"
     bootDiskSizeGb: 25
     docker: "mgibio/fp_filter-cwl:1.0.1"
     disks: "local-disk ~{space_needed_gb} SSD"

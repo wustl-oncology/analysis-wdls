@@ -1,0 +1,9 @@
+{
+  "reads1": "${TEST_INPUTS}/bam/tumor_R1.fastq.gz",
+  "reads2": "${TEST_INPUTS}/bam/tumor_R2.fastq.gz",
+  "adapters": "${TEST_INPUTS}/misc/adapters.fa",
+  "adapter_trim_end": "RIGHT",
+  "adapter_min_overlap": 7,
+  "max_uncalled": 300,
+  "min_readlength": 25
+}

@@ -1,0 +1,9 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr17,length=8500000>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	H_NJ-HCC1395-HCC1395_BL	H_NJ-HCC1395-HCC1395
+chr17	7673802	.	C	T	100	.	.	GT:AD:DP	0/0:40,0:40	0/1:20,15:35
+chr17	7674220	.	C	T	50	.	.	GT:AD:DP	0/0:30,0:30	0/1:30,2:32
+chr17	7675094	.	A	G	80	.	.	GT:AD:DP	0/0:25,0:25	0/1:10,12:22

@@ -1,0 +1,6 @@
+{
+  "vcf": "${TEST_INPUTS}/vcf/annotated_filtered.vcf.gz",
+  "expression_tool": "kallisto",
+  "data_type": "transcript",
+  "sample_name": "H_NJ-HCC1395-HCC1395"
+}
