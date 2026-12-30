@@ -1,6 +1,6 @@
 # WDL Tests
 
-Each of the WDL 1.0 tools in `definitions/tools/` has at least one pytest test in `tests/tools/`. A test runs one task on the tiny chr17 bundle in `test_inputs/` and checks the outputs. Tasks run through miniwdl by default, or through Cromwell, either locally or on Google Cloud Batch (see "Running on Cromwell"). Each test asserts that every output exists, is
+Each of the WDL 1.0 tools in `definitions/tools/` has at least one pytest test in `tests/tools/`. A test runs one task on the tiny chr17 bundle in `test_inputs/` and checks the outputs. Tasks run through miniwdl by default, or through Cromwell, either locally or on Google Cloud Batch (see "Running locally on Cromwell" and "Running on GCP with Cromwell"). Each test asserts that every output exists, is
 non-empty and is well-formed (valid VCF/BAM/TSV/gzip). It also checks one cheap real property, such as the TP53 hotspot (chr17:7675088 C>T) being called, records surviving a filter, or a sample being renamed.  
 
 **These tests can be and should be made more comprehensive, but this is a starting point!**
@@ -14,8 +14,9 @@ non-empty and is well-formed (valid VCF/BAM/TSV/gzip). It also checks one cheap 
   - [Container runtime](#3-container-runtime)
   - [Resources](#4-resources)
 - [Running](#running)
-- [Running on Cromwell](#running-on-cromwell)
-- [CI](#ci)
+- [Running locally on Cromwell](#running-locally-on-cromwell)
+- [Running on GCP with Cromwell](#running-on-gcp-with-cromwell)
+- [GitHub CI](#github-ci)
 - [Layout](#layout)
 - [Skips and expected failures](#skips-and-expected-failures)
 - [To fix in the next pass](#to-fix-in-the-next-pass)
@@ -101,8 +102,7 @@ the current production values. The test runner sets `cores` to 2 and `memory_gb`
 When running locally, give Docker at least 8 GB of memory (Docker Desktop: Settings > Resources).
 
 > [!NOTE]
-> On a Mac, [with_docker_memory.sh](https://gist.github.com/chrisamiller/a3b139d2dde0d0ef618bf0e968aadec4) raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's already higher), then sets it back to what it was. Download it, then run: `bash
- with_docker_memory.sh python -m pytest -m tier1 tests`
+> On a Mac, [with_docker_memory.sh](https://gist.github.com/chrisamiller/a3b139d2dde0d0ef618bf0e968aadec4) raises Docker Desktop to 8 GB for one command (or keeps its limit, if that's already higher), then sets it back to what it was. Download it, then run: `bash with_docker_memory.sh python -m pytest -m tier1 tests`
 
 A run of the pipeline uses a ton of disk as well: Docker will need about 80 GB for the unpacked images, on top of whatever else you have there. If Docker runs out of disk, tests will fail with "docker image not found"
 instead of the real cause.
@@ -118,8 +118,7 @@ The default is to use miniwdl to run the tests:
 pytest -m tier1
 
 # One family, or one test
-pytest tests/tools/\
-test_vcf_filtering.py
+pytest tests/tools/test_vcf_filtering.py
 pytest tests/tools/test_rna.py::test_kallisto
 
 # Skip the multi-minute callers
@@ -216,7 +215,7 @@ pass `preemptible_tries=0`.
 | `WDL_CROMWELL_LOCAL_JOBS` | `2` | local only: tasks at a time |
 | `WDL_GCP_REGION` | `us-central1` | Batch only |
 
-## Github CI
+## GitHub CI
 
 - `.github/workflows/tool-tests.yaml` runs on pull requests that touch the tools or the tests. It
   runs tier 1 twice, using both miniwdl and a local Cromwell, each in seven shards. Tier 2 isn't in it, because every tier 2 test still skips for lack of data.
